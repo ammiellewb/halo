@@ -14,7 +14,7 @@ from pathlib import Path
 
 from huggingface_hub import hf_hub_download
 
-from settings import DATA_DIR
+from settings import DATA_DIR, configure_logging
 
 logger = logging.getLogger(__name__)
 
@@ -116,7 +116,7 @@ def write_jsonl(path: Path, rows: list[dict]) -> None:
 
 
 def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    configure_logging()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--train_per_category", type=int, default=500)
     parser.add_argument("--dev_per_category", type=int, default=50)

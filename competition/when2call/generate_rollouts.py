@@ -10,7 +10,7 @@ import json
 import logging
 from pathlib import Path
 
-from settings import DATA_DIR, POLICY_MODEL, api_client
+from settings import DATA_DIR, POLICY_MODEL, api_client, configure_logging
 
 logger = logging.getLogger(__name__)
 
@@ -40,7 +40,21 @@ def completion_message(message) -> dict:
     return {"role": "assistant", "thinking": reasoning, "content": message.content or ""}
 
 
-async def sample_once(client, row: dict, args, semaphore) -> dict:
+async def sample_once(client, row: dict, args, semaphore) -> dict | None:
+    """One sample, or None after the retries a provider error allows: a row that is refused by one upstream provider
+    (a no-tool row the model answers with a call) is retried, and a run never dies on one sample."""
+    for attempt in range(1, args.retries + 1):
+        try:
+            return await _sample(client, row, args, semaphore)
+        except Exception as error:  # noqa: BLE001 - any provider or client error, logged and retried
+            logger.warning(
+                "row %s sample attempt %d/%d failed: %s", row["id"], attempt, args.retries, str(error)[:200]
+            )
+            await asyncio.sleep(2 * attempt)
+    return None
+
+
+async def _sample(client, row: dict, args, semaphore) -> dict:
     async with semaphore:
         response = await client.chat.completions.create(
             model=args.model,
@@ -71,7 +85,11 @@ async def sample_once(client, row: dict, args, semaphore) -> dict:
 
 
 async def sample_row(client, row: dict, args, semaphore) -> dict:
-    samples = await asyncio.gather(*(sample_once(client, row, args, semaphore) for _ in range(args.n)))
+    samples = [
+        sample
+        for sample in await asyncio.gather(*(sample_once(client, row, args, semaphore) for _ in range(args.n)))
+        if sample is not None
+    ]
     return {
         **{key: row[key] for key in ("id", "prompt", "tools", "label", "target_call")},
         "reasoning_effort": args.reasoning_effort,
@@ -97,6 +115,11 @@ async def run(args) -> None:
         tasks = [asyncio.create_task(sample_row(client, row, args, semaphore)) for row in todo]
         for index, task in enumerate(asyncio.as_completed(tasks), 1):
             result = await task
+            if len(result["completions"]) < 2:
+                logger.warning(
+                    "row %s kept %d samples, left for a later run", result["id"], len(result["completions"])
+                )
+                continue
             handle.write(json.dumps(result, ensure_ascii=False) + "\n")
             handle.flush()
             for usage in result["usage"]:
@@ -108,7 +131,7 @@ async def run(args) -> None:
 
 
 def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    configure_logging()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prompts", type=Path, default=DATA_DIR / "prompts_train.jsonl")
     parser.add_argument("--output", type=Path, default=DATA_DIR / "rollouts_train.jsonl")
@@ -118,6 +141,7 @@ def main() -> None:
     parser.add_argument("--max_tokens", type=int, default=2048)
     parser.add_argument("--reasoning_effort", default="medium", choices=("low", "medium", "high"))
     parser.add_argument("--concurrency", type=int, default=32)
+    parser.add_argument("--retries", type=int, default=4, help="attempts per sample before it is dropped")
     parser.add_argument("--limit", type=int, default=0, help="only the first N prompts (0 = all)")
     parser.add_argument("--log_every", type=int, default=50)
     asyncio.run(run(parser.parse_args()))

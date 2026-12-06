@@ -20,7 +20,7 @@ from openai import AsyncOpenAI
 
 from prepare_prompts import DATASET, to_openai_tool
 from score_rollouts import judge_category
-from settings import API_BASE_URL, API_KEY_ENV, DATA_DIR, POLICY_MODEL, api_client, load_env_file
+from settings import API_BASE_URL, API_KEY_ENV, DATA_DIR, POLICY_MODEL, api_client, configure_logging, load_env_file
 
 logger = logging.getLogger(__name__)
 
@@ -148,7 +148,7 @@ async def run(args) -> None:
 
 
 def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    configure_logging()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default=POLICY_MODEL, help="model name the endpoint serves")
     parser.add_argument("--base_url", default="", help=f"OpenAI-compatible endpoint; empty means {API_BASE_URL}")

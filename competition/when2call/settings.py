@@ -1,5 +1,6 @@
 """Shared settings for the When2Call tool-call-economy project: the repo-root .env, the sampling API and paths."""
 
+import logging
 import os
 from pathlib import Path
 
@@ -14,6 +15,13 @@ API_KEY_ENV = os.environ.get("W2C_API_KEY_ENV", "HF_TOKEN")
 POLICY_MODEL = "openai/gpt-oss-20b"
 JUDGE_MODEL = "openai/gpt-oss-120b"
 CATEGORIES = ("tool_call", "request_for_info", "cannot_answer", "direct")
+
+
+def configure_logging() -> None:
+    """INFO lines from the project's scripts, with the HTTP client's per-request lines kept out."""
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    for name in ("httpx", "openai", "httpcore"):
+        logging.getLogger(name).setLevel(logging.WARNING)
 
 
 def load_env_file(path: Path = REPO_ROOT / ".env") -> None:

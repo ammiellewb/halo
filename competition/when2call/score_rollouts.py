@@ -13,7 +13,7 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from settings import CATEGORIES, DATA_DIR, JUDGE_MODEL, api_client
+from settings import CATEGORIES, DATA_DIR, JUDGE_MODEL, api_client, configure_logging
 
 logger = logging.getLogger(__name__)
 
@@ -178,7 +178,7 @@ async def run(args) -> None:
 
 
 def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    configure_logging()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rollouts", type=Path, default=DATA_DIR / "rollouts_train.jsonl")
     parser.add_argument("--output", type=Path, default=DATA_DIR / "offline_grpo_train.jsonl")
