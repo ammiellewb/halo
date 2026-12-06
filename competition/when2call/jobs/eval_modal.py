@@ -33,7 +33,7 @@ image = (
     # in the image, since the image's PYTHONPATH loads Halo's sitecustomize first.
     .run_commands(
         'ln -sf "$(command -v python3)" /usr/local/bin/python',
-        f"python3 -m pip install --no-cache-dir 'modal=={modal.__version__}'",
+        f"python3 -m pip install --no-cache-dir 'modal=={modal.__version__}' 'pyarrow>=17,<22'",
     )
     .env(
         {
@@ -77,8 +77,26 @@ def _wait_for_server(server: subprocess.Popen, timeout_s: int = 1800) -> None:
     raise TimeoutError("vllm serve did not become healthy in time")
 
 
+def _run_eval(script: str, seed: int, limit: int, output: Path) -> dict:
+    subprocess.run(
+        [
+            "python3", f"/eval/{script}",
+            "--base_url", f"http://localhost:{PORT}/v1",
+            "--api_key_env", "VLLM_API_KEY",
+            "--model", SERVED_NAME,
+            "--seed", str(seed),
+            "--limit", str(limit),
+            "--concurrency", "32",
+            "--output", str(output),
+        ],
+        check=True,
+        cwd="/eval",
+    )  # fmt: skip
+    return json.loads(output.read_text())["metrics"]
+
+
 def evaluate(
-    model_path: str, tag: str, seeds: list[int], limit: int, max_model_len: int, general_limit: int
+    model_path: str, tag: str, seeds: list[int], limit: int, max_model_len: int, general_limit: int, general_only: bool
 ) -> list[dict]:
     Path(VOLUME_ROOT, "evals").mkdir(parents=True, exist_ok=True)
     server = subprocess.Popen(
@@ -103,39 +121,15 @@ def evaluate(
         _wait_for_server(server)
         reports = []
         for seed in seeds:
-            output = Path(VOLUME_ROOT, "evals", f"{tag}-seed{seed}.json")
-            subprocess.run(
-                [
-                    "python3", "/eval/eval_when2call.py",
-                    "--base_url", f"http://localhost:{PORT}/v1",
-                    "--api_key_env", "VLLM_API_KEY",
-                    "--model", SERVED_NAME,
-                    "--seed", str(seed),
-                    "--limit", str(limit),
-                    "--concurrency", "32",
-                    "--output", str(output),
-                ],
-                check=True,
-                cwd="/eval",
-            )  # fmt: skip
-            general = Path(VOLUME_ROOT, "evals", f"{tag}-general-seed{seed}.json")
-            subprocess.run(
-                [
-                    "python3", "/eval/eval_general.py",
-                    "--base_url", f"http://localhost:{PORT}/v1",
-                    "--api_key_env", "VLLM_API_KEY",
-                    "--model", SERVED_NAME,
-                    "--seed", str(seed),
-                    "--limit", str(general_limit),
-                    "--concurrency", "32",
-                    "--output", str(general),
-                ],
-                check=True,
-                cwd="/eval",
-            )  # fmt: skip
-            reports.append(
-                {**json.loads(output.read_text())["metrics"], "general": json.loads(general.read_text())["metrics"]}
+            metrics = {}
+            if not general_only:
+                metrics = _run_eval(
+                    "eval_when2call.py", seed, limit, Path(VOLUME_ROOT, "evals", f"{tag}-seed{seed}.json")
+                )
+            general = _run_eval(
+                "eval_general.py", seed, general_limit, Path(VOLUME_ROOT, "evals", f"{tag}-general-seed{seed}.json")
             )
+            reports.append({**metrics, "general": general})
             volume.commit()
         return reports
     finally:
@@ -144,16 +138,16 @@ def evaluate(
 
 @app.function(image=image, gpu="H100", volumes={VOLUME_ROOT: volume}, secrets=secrets, timeout=3 * 3600)
 def evaluate_h100(
-    model_path: str, tag: str, seeds: list[int], limit: int, max_model_len: int, general_limit: int
+    model_path: str, tag: str, seeds: list[int], limit: int, max_model_len: int, general_limit: int, general_only: bool
 ) -> list[dict]:
-    return evaluate(model_path, tag, seeds, limit, max_model_len, general_limit)
+    return evaluate(model_path, tag, seeds, limit, max_model_len, general_limit, general_only)
 
 
 @app.function(image=image, gpu="H200", volumes={VOLUME_ROOT: volume}, secrets=secrets, timeout=3 * 3600)
 def evaluate_h200(
-    model_path: str, tag: str, seeds: list[int], limit: int, max_model_len: int, general_limit: int
+    model_path: str, tag: str, seeds: list[int], limit: int, max_model_len: int, general_limit: int, general_only: bool
 ) -> list[dict]:
-    return evaluate(model_path, tag, seeds, limit, max_model_len, general_limit)
+    return evaluate(model_path, tag, seeds, limit, max_model_len, general_limit, general_only)
 
 
 @app.local_entrypoint()
@@ -165,10 +159,11 @@ def main(
     max_model_len: int = 16384,
     gpu: str = "H100",
     general_limit: int = 300,
+    general_only: bool = False,
 ) -> None:
     runner = {"H100": evaluate_h100, "H200": evaluate_h200}[gpu]
     reports = runner.remote(
-        model_path, tag, [int(seed) for seed in seeds.split(",")], limit, max_model_len, general_limit
+        model_path, tag, [int(seed) for seed in seeds.split(",")], limit, max_model_len, general_limit, general_only
     )
     for seed, metrics in zip(seeds.split(","), reports, strict=True):
         print(f"seed {seed}: " + json.dumps({key: value for key, value in metrics.items() if key != "confusion"}))  # noqa: T201
