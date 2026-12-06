@@ -49,6 +49,9 @@ def to_json_schema(spec):
             out[key] = ""  # the harmony template concatenates descriptions, and a null one fails the render
         else:
             out[key] = to_json_schema(value)
+    # Beside an enum or a oneOf, the harmony template concatenates the default as text, so it has to be a string.
+    if ("enum" in out or "oneOf" in out) and "default" in out and not isinstance(out["default"], str):
+        out["default"] = json.dumps(out["default"])
     return out
 
 
