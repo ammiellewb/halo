@@ -46,10 +46,10 @@ image = (
 )
 
 
-def train(smoke: bool) -> int:
+def train(smoke: bool, run_name: str) -> int:
     for subdir in ("hf", "hf/datasets", "tmp", "checkpoints"):
         Path(VOLUME_ROOT, subdir).mkdir(parents=True, exist_ok=True)
-    run_name = RUN_NAME + ("-smoke" if smoke else "")
+    run_name = run_name + ("-smoke" if smoke else "")
     command = [
         "python",
         "scripts/training/grpo/offline.py",
@@ -64,18 +64,19 @@ def train(smoke: bool) -> int:
 
 
 @app.function(image=image, gpu="H200", volumes={VOLUME_ROOT: volume}, timeout=4 * 3600)
-def train_h200(smoke: bool = False) -> int:
-    return train(smoke)
+def train_h200(smoke: bool, run_name: str) -> int:
+    return train(smoke, run_name)
 
 
 @app.function(image=image, gpu="H100", volumes={VOLUME_ROOT: volume}, timeout=4 * 3600)
-def train_h100(smoke: bool = False) -> int:
-    return train(smoke)
+def train_h100(smoke: bool, run_name: str) -> int:
+    return train(smoke, run_name)
 
 
 @app.local_entrypoint()
 def main(smoke: bool = False, gpu: str = "H200") -> None:
     runner = {"H200": train_h200, "H100": train_h100}[gpu]
-    returncode = runner.remote(smoke=smoke)
+    # The run name is read on the host and travels as an argument: the container has no W2C_RUN.
+    returncode = runner.remote(smoke, RUN_NAME)
     if returncode != 0:
         raise SystemExit(returncode)
