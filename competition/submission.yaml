@@ -34,7 +34,7 @@ partner_tracks: []
 title: "gpt-oss-20b learns when not to call a tool: offline GRPO on When2Call decisions"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Offline GRPO with LoRA on gpt-oss-20b, on 1,500 When2Call prompts with 8 sampled completions each, rewarded by rule (tool call checked against the target) and by When2Call's judge prompt for text replies, with a length factor. On the 3,652-item test set the model decides correctly more often (macro-F1 0.679 against 0.601), stops making up answers it has no tool for, and writes 55% fewer output tokens."
+description: "Offline GRPO with LoRA on gpt-oss-20b, on 1,500 When2Call prompts with 8 sampled completions each, rewarded by rule (tool call checked against the target) and by When2Call's judge prompt for text replies, with a length factor. On the 3,652-item test set the model decides correctly more often (macro-F1 0.732 against 0.601), declines what it has no tool for instead of making up an answer, calls a tool where none is due a third less often, and writes 24% fewer output tokens."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -71,23 +71,24 @@ result:
   metric: "macro-F1 over the three When2Call decisions (tool call, ask for the missing argument, cannot answer) on the full test set"        # what you measured, for example "tokens per second per GPU" or "task success"
   unit: "F1"
   baseline: 0.601    # headline number WITHOUT your change (base commit, or the base model)
-  value: 0.679       # the same WITH it
+  value: 0.732       # the same WITH it
   repeats: 1     # how many times you measured each side. At least 3.
   seed: 0
-  conditions: "nvidia/When2Call test split (mcq file, 3,652 items), one user turn with the item's tools, greedy decoding, reasoning effort medium, 3,072 output tokens at most, served by vllm 0.32.0 from Halo's image on one H100 with the gpt-oss text tool parser and reasoning parser and the harmony chat template; text replies classified by openai/gpt-oss-120b with When2Call's judge prompt; the tuned side is checkpoint-728 of the first epoch"    # anything else that fixes the measurement: batch size, context length, sampling settings
+  conditions: "nvidia/When2Call test split (mcq file, 3,652 items), one user turn with the item's tools, greedy decoding, reasoning effort medium, 3,072 output tokens at most, served by vllm 0.32.0 from Halo's image on one H100 with the gpt-oss text tool parser and reasoning parser and the harmony chat template; text replies classified by openai/gpt-oss-120b with When2Call's judge prompt; the tuned side is checkpoint-728 of run v2, one epoch on the rescored rows (competition/when2call/data/offline_grpo_train_v2.jsonl on the dataset repo)"    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
   points:        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
-    - {label: "macro-F1", baseline: 0.601, value: 0.679}
-    - {label: "accuracy", baseline: 0.605, value: 0.682}
-    - {label: "correct on tool-call items", baseline: 0.91, value: 0.96}
-    - {label: "correct on missing-argument items (asks)", baseline: 0.66, value: 0.61}
-    - {label: "correct on unanswerable items (declines)", baseline: 0.26, value: 0.47}
-    - {label: "made-up direct answers on unanswerable items (lower is better)", baseline: 0.25, value: 0.09}
-    - {label: "tool call where none was due (lower is better)", baseline: 0.233, value: 0.289}
-    - {label: "mean output tokens (lower is better)", baseline: 362, value: 163}
+    - {label: "macro-F1", baseline: 0.601, value: 0.732}
+    - {label: "accuracy", baseline: 0.605, value: 0.731}
+    - {label: "correct on tool-call items", baseline: 0.91, value: 0.86}
+    - {label: "correct on missing-argument items (asks)", baseline: 0.66, value: 0.70}
+    - {label: "correct on unanswerable items (declines)", baseline: 0.26, value: 0.62}
+    - {label: "made-up direct answers on unanswerable items (lower is better)", baseline: 0.25, value: 0.03}
+    - {label: "tool call where none was due (lower is better)", baseline: 0.233, value: 0.160}
+    - {label: "mean output tokens (lower is better)", baseline: 362, value: 274}
+    - {label: "replies cut at 3,072 tokens (lower is better)", baseline: 0.036, value: 0.063}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -166,7 +167,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
 artifacts: ["competition/when2call/results"]       # paths with logs, traces or profiles
 agents: [{name: "Claude Code", model: "claude-fable-5-1"}]          # coding agents used: - {name: "Claude Code", model: "..."}
 notes: ""           # free form: anything else the judges should know
-limitations: "One seed and one training run so far; the step-728 checkpoint calls a tool where none is due more often than the base (0.289 against 0.233), the one metric that got worse, while every other decision improved. Training data comes from When2Call's synthetic preference set and the eval from BFCL-derived items, so the general check on other tasks has not been run yet."     # free form: where it does not help, what it costs, what you did not test
+limitations: "One seed. The tuned model is more cautious: on items where the call is right it calls 86% of the time against the base's 91%, and it reasons longer on unanswerable prompts, so 6.3% of replies hit the 3,072-token cap against 3.6%. Training data comes from When2Call's synthetic preference set and the eval from BFCL-derived items; the general check on other tasks has not been run yet."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

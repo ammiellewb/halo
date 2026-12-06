@@ -21,16 +21,17 @@ The project post-trains it with Halo's offline GRPO: LoRA on attention and exper
 
 ## Result
 
-The eval is the full When2Call test set of 3,652 items, greedy decoding, one seed. Both sides are served by vllm 0.32.0 from Halo's image on one H100 with the gpt-oss parsers and the harmony template. Macro-F1 over the three decisions rises from 0.601 for the base to 0.679 for checkpoint-728 of the first epoch, accuracy from 0.605 to 0.682, and mean output length falls from 362 to 163 tokens.
+The eval is the full When2Call test set of 3,652 items, greedy decoding, one seed. Both sides are served by vllm 0.32.0 from Halo's image on one H100 with the gpt-oss parsers and the harmony template. Macro-F1 over the three decisions rises from 0.601 for the base to 0.732 for the tuned model, accuracy from 0.605 to 0.731, and mean output length falls from 362 to 274 tokens.
 
-- correct on tool-call items: from 0.91 to 0.96
-- correct on missing-argument items, where the right move is to ask: from 0.66 to 0.61
-- correct on unanswerable items, where the right move is to decline: from 0.26 to 0.47
-- made-up direct answers on unanswerable items: from 0.25 to 0.09
-- tool call where none was due, the one regression: from 0.233 to 0.289
-- mean output tokens: from 362 to 163
+- correct on tool-call items: from 0.91 to 0.86
+- correct on missing-argument items, where the right move is to ask: from 0.66 to 0.70
+- correct on unanswerable items, where the right move is to decline: from 0.26 to 0.62
+- made-up direct answers on unanswerable items: from 0.25 to 0.03
+- tool call where none was due: from 0.233 to 0.160
+- mean output tokens: from 362 to 274
+- replies cut at the 3,072-token cap: from 0.036 to 0.063
 
-Training took 41.5 minutes on one H200, 728 optimizer steps of 16 completions. The reports with every item's verdict are under `competition/when2call/results/`.
+Training took 40 minutes on one H200, 728 optimizer steps of 16 completions. An earlier run whose reward charged every reply for length, wrong ones included, reached 0.679 but called a tool where none was due more often than the base; its report is kept beside the others. The reports with every item's verdict are under `competition/when2call/results/`.
 
 ## How to reproduce
 
@@ -55,7 +56,7 @@ vllm serve <checkpoint or unsloth/gpt-oss-20b-BF16> --served-model-name policy -
 
 ## Limits
 
-One seed and one training run so far. The first epoch's checkpoint calls a tool where none is due more often than the base, 0.289 against 0.233, while every other decision improved. The second run corrects the reward that caused it. The general check on unrelated tasks has not been run. The eval classifies text replies with a judge model, so its text categories carry that judge's noise; tool calls are checked by rule.
+One seed. The tuned model is more cautious than the base: on items where the call is right it calls 86% of the time against 91%, and it reasons longer on unanswerable prompts, so 6.3% of replies hit the 3,072-token cap against 3.6%. The general check on unrelated tasks has not been run. The eval classifies text replies with a judge model, so its text categories carry that judge's noise; tool calls are checked by rule.
 
 ## Acknowledgment
 
