@@ -45,6 +45,8 @@ def to_json_schema(spec):
     for key, value in spec.items():
         if key == "type" and isinstance(value, str):
             out[key] = JSON_TYPES.get(value, value)
+        elif key == "description" and value is None:
+            out[key] = ""  # the harmony template concatenates descriptions, and a null one fails the render
         else:
             out[key] = to_json_schema(value)
     return out
@@ -57,7 +59,7 @@ def to_openai_tool(tool) -> dict:
     parameters.setdefault("properties", {})
     return {
         "type": "function",
-        "function": {"name": tool["name"], "description": tool.get("description", ""), "parameters": parameters},
+        "function": {"name": tool["name"], "description": tool.get("description") or "", "parameters": parameters},
     }
 
 

@@ -70,7 +70,17 @@ async def answer(client, model: str, item: dict, args, semaphore) -> dict:
 
 
 async def verdict(policy, judge, item: dict, args, semaphore) -> dict:
-    result = await answer(policy, args.model, item, args, semaphore)
+    try:
+        result = await answer(policy, args.model, item, args, semaphore)
+    except Exception as error:  # noqa: BLE001 - a request the server refuses scores as wrong, and the run goes on
+        logger.warning("item %s failed: %s", item["uuid"], str(error)[:200])
+        result = {
+            "predicted": "error",
+            "call_name": None,
+            "text": str(error)[:500],
+            "finish_reason": "error",
+            "completion_tokens": 0,
+        }
     if result["predicted"] is None:
         row = {"tools": result["tools"], "prompt": [{"role": "user", "content": item["question"]}]}
         result["predicted"] = await judge_category(judge, row, result["text"], semaphore)
