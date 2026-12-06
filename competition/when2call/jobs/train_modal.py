@@ -1,6 +1,6 @@
 """Run the When2Call offline-GRPO LoRA job on Modal, one GPU, from the root of the checkout.
 
-    W2C_ROWS=<scored rows> W2C_RUN=<run name> modal run competition/when2call/jobs/train_modal.py [--smoke] [--gpu H200]
+    W2C_ROWS=<scored rows> W2C_RUN=<run name> modal run competition/when2call/jobs/train_modal.py [--smoke] [--gpu H200] [--extra "--save_steps=1092 --eval_steps=546"]
 
 The container runs the public Halo image with this checkout's halo/, scripts/, jinja-templates/ and the project's
 configs mounted over the image's copies, the scored rows added as a file, and a Modal Volume for the Hub cache and
@@ -46,7 +46,7 @@ image = (
 )
 
 
-def train(smoke: bool, run_name: str) -> int:
+def train(smoke: bool, run_name: str, extra: list[str]) -> int:
     for subdir in ("hf", "hf/datasets", "tmp", "checkpoints"):
         Path(VOLUME_ROOT, subdir).mkdir(parents=True, exist_ok=True)
     run_name = run_name + ("-smoke" if smoke else "")
@@ -58,25 +58,26 @@ def train(smoke: bool, run_name: str) -> int:
     ]
     if smoke:
         command += ["--max_steps=10", "--save_strategy=no", "--eval_strategy=no"]
+    command += extra
     result = subprocess.run(command, cwd="/workspace", check=False)
     volume.commit()
     return result.returncode
 
 
 @app.function(image=image, gpu="H200", volumes={VOLUME_ROOT: volume}, timeout=4 * 3600)
-def train_h200(smoke: bool, run_name: str) -> int:
-    return train(smoke, run_name)
+def train_h200(smoke: bool, run_name: str, extra: list[str]) -> int:
+    return train(smoke, run_name, extra)
 
 
 @app.function(image=image, gpu="H100", volumes={VOLUME_ROOT: volume}, timeout=4 * 3600)
-def train_h100(smoke: bool, run_name: str) -> int:
-    return train(smoke, run_name)
+def train_h100(smoke: bool, run_name: str, extra: list[str]) -> int:
+    return train(smoke, run_name, extra)
 
 
 @app.local_entrypoint()
-def main(smoke: bool = False, gpu: str = "H200") -> None:
+def main(smoke: bool = False, gpu: str = "H200", extra: str = "") -> None:
     runner = {"H200": train_h200, "H100": train_h100}[gpu]
     # The run name is read on the host and travels as an argument: the container has no W2C_RUN.
-    returncode = runner.remote(smoke, RUN_NAME)
+    returncode = runner.remote(smoke, RUN_NAME, extra.split())
     if returncode != 0:
         raise SystemExit(returncode)
