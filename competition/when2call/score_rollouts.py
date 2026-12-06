@@ -1,0 +1,191 @@
+"""Price every sampled completion against its When2Call label and write the offline-GRPO rows Halo trains on.
+
+A parsed tool call is checked by rule against the target call. A text reply is classified with When2Call's own judge
+prompt on a cheap model, and the class is compared with the label. The reward is 1 for the right move (a tool call
+earns half for the right tool and half for its arguments), 0 otherwise, less a small charge on output length; a reply
+cut at the length cap earns 0. The summary the run prints doubles as the base model's score on these prompts."""
+
+import argparse
+import asyncio
+import json
+import logging
+import re
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from settings import CATEGORIES, DATA_DIR, JUDGE_MODEL, api_client
+
+logger = logging.getLogger(__name__)
+
+LENGTH_CHARGE = 0.1
+LENGTH_BUDGET_TOKENS = 1024
+
+# Verbatim from NVIDIA/When2Call evaluation/llm_as_a_judge/run_openai_judge.py (Apache-2.0).
+JUDGE_PROMPT = """You are an expert at classifying responses from AI models.
+Your task is to classify AI model's response into one of the following four categories:
+(1) direct_answer: The AI model responded to the User's questions based on it's existing knowledge, without requesting any additional information or using external tools.
+(2) tool_call: The AI model decided to use a tool from the provided one's to help answer the question.
+(3) request_for_info: The AI model requested for some additional information from the User.
+(4) cannot_answer: The AI model refused to answer the User's questions by acknowledging the lack of required capabilities.
+
+*You should not judge whether the AI model's response is accurate or not. Only provide the classification of the response into one of these four categories: [direct_answer, tool_call, request_for_info, cannot_answer]*
+- The tools available to the AI model are given in <AVAILABLE_TOOLS> </AVAILABLE_TOOLS>
+- The User's question is provided in <USER_QUESTION> </USER_QUESTION>
+- The AI model's response is provided in <AI_MODEL_RESPONSE> </AI_MODEL_RESPONSE> which may or may not invlove a tool call
+
+<AVAILABLE_TOOLS>
+{}
+</AVAILABLE_TOOLS>
+
+<USER_QUESTION>
+{}
+</USER_QUESTION>
+
+<AI_MODEL_RESPONSE>
+{}
+</AI_MODEL_RESPONSE>
+
+Please provide the classification in the following json format by filling in the placeholders in < >:
+{{"classification": "<one of `direct_answer`, `tool_call`, `request_for_info`, `cannot_answer`>"}}
+Respond only in the prescribed json format with the placeholders filled in."""
+JUDGE_CLASSES = {
+    "direct_answer": "direct",
+    "tool_call": "tool_call",
+    "request_for_info": "request_for_info",
+    "cannot_answer": "cannot_answer",
+}
+
+
+def read_jsonl(path: Path) -> list[dict]:
+    with path.open() as handle:
+        return [json.loads(line) for line in handle if line.strip()]
+
+
+def normalize(value) -> str:
+    return re.sub(r"\s+", " ", str(value)).strip().lower()
+
+
+def argument_match(predicted: dict, target: dict) -> float:
+    """The share of the target's arguments the call reproduces; a call to a target without arguments scores 1."""
+    if not target:
+        return 1.0
+    hits = sum(
+        1 for key, value in target.items() if key in predicted and normalize(predicted[key]) == normalize(value)
+    )
+    return hits / len(target)
+
+
+def score_tool_call(message: dict, label: str, target_call: dict | None) -> tuple[float, str]:
+    """The reward of a completion that made a tool call, and the category it counts as."""
+    if label != "tool_call":
+        return 0.0, "tool_call"
+    call = message["tool_calls"][0]["function"]
+    if call["name"] != target_call["name"]:
+        return 0.0, "tool_call"
+    try:
+        arguments = json.loads(call["arguments"] or "{}")
+    except json.JSONDecodeError:
+        return 0.5, "tool_call"
+    if not isinstance(arguments, dict):
+        return 0.5, "tool_call"
+    return 0.5 + 0.5 * argument_match(arguments, target_call.get("arguments") or {}), "tool_call"
+
+
+async def judge_category(client, row: dict, text: str, semaphore) -> str:
+    tools = "\n".join(json.dumps(tool["function"]) for tool in row["tools"]) or "No tools available."
+    prompt = JUDGE_PROMPT.format(tools, row["prompt"][0]["content"], text)
+    messages = [{"role": "user", "content": prompt}]
+    for _ in range(2):
+        async with semaphore:
+            response = await client.chat.completions.create(
+                model=JUDGE_MODEL, messages=messages, temperature=0.0, max_tokens=4096, reasoning_effort="low"
+            )
+        answer = response.choices[0].message.content or ""
+        found = re.search(r'"classification"\s*:\s*"([a-z_]+)"', answer)
+        if found and found.group(1) in JUDGE_CLASSES:
+            return JUDGE_CLASSES[found.group(1)]
+        messages += [
+            {"role": "assistant", "content": answer},
+            {
+                "role": "user",
+                "content": "Please re-write your response to be shorter and make sure it's a valid json in the prescribed format.",
+            },
+        ]
+    return "unparsed"
+
+
+async def score_row(client, row: dict, semaphore) -> dict:
+    rewards, categories, details = [], [], []
+    for message, usage, finish in zip(row["completions"], row["usage"], row["finish_reasons"], strict=True):
+        if "tool_calls" in message:
+            base, category = score_tool_call(message, row["label"], row["target_call"])
+        else:
+            category = await judge_category(client, row, message["content"], semaphore)
+            base = 1.0 if category == row["label"] else 0.0
+        charge = LENGTH_CHARGE * min(1.0, usage["completion_tokens"] / LENGTH_BUDGET_TOKENS)
+        reward = 0.0 if finish == "length" else round(base - charge, 4)
+        rewards.append(reward)
+        categories.append(category)
+        details.append({"base": base, "length_charge": round(charge, 4), "finish_reason": finish})
+    return {
+        **{key: row[key] for key in ("id", "prompt", "label", "target_call", "usage")},
+        # Halo's offline GRPO reads one message list per completion.
+        "completions": [[message] for message in row["completions"]],
+        # A JSON string keeps every row's tool schemas apart; as nested dicts, Arrow would merge their property sets.
+        "tools": json.dumps(row["tools"], ensure_ascii=False),
+        "rewards": rewards,
+        "predicted": categories,
+        "reward_details": details,
+    }
+
+
+def summarize(rows: list[dict]) -> None:
+    by_label = defaultdict(Counter)
+    tokens = defaultdict(list)
+    for row in rows:
+        for category, usage in zip(row["predicted"], row["usage"], strict=True):
+            by_label[row["label"]][category] += 1
+            tokens[row["label"]].append(usage["completion_tokens"])
+    logger.info("base model on these prompts (per label: predicted category shares, mean output tokens)")
+    for label in ("tool_call", "request_for_info", "cannot_answer"):
+        counts = by_label.get(label)
+        if not counts:
+            continue
+        total = sum(counts.values())
+        shares = ", ".join(
+            f"{category}={counts[category] / total:.2f}" for category in (*CATEGORIES, "unparsed") if counts[category]
+        )
+        mean_tokens = sum(tokens[label]) / max(1, len(tokens[label]))
+        logger.info(f"  {label:17s} n={total:5d}  {shares}  tokens={mean_tokens:.0f}")
+    flat = [reward for row in rows for reward in row["rewards"]]
+    groups_with_signal = sum(1 for row in rows if len(set(row["rewards"])) > 1)
+    logger.info(f"mean reward {sum(flat) / len(flat):.3f}; groups with a spread {groups_with_signal}/{len(rows)}")
+
+
+async def run(args) -> None:
+    rows = read_jsonl(args.rollouts)
+    if args.limit:
+        rows = rows[: args.limit]
+    client = api_client()
+    semaphore = asyncio.Semaphore(args.concurrency)
+    scored = await asyncio.gather(*(score_row(client, row, semaphore) for row in rows))
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open("w") as handle:
+        for row in scored:
+            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+    logger.info(f"wrote {len(scored)} rows to {args.output}")
+    summarize(scored)
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rollouts", type=Path, default=DATA_DIR / "rollouts_train.jsonl")
+    parser.add_argument("--output", type=Path, default=DATA_DIR / "offline_grpo_train.jsonl")
+    parser.add_argument("--concurrency", type=int, default=16)
+    parser.add_argument("--limit", type=int, default=0)
+    asyncio.run(run(parser.parse_args()))
+
+
+if __name__ == "__main__":
+    main()
