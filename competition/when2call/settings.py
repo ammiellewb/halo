@@ -7,7 +7,8 @@ from pathlib import Path
 from openai import AsyncOpenAI
 
 PROJECT_DIR = Path(__file__).resolve().parent
-REPO_ROOT = PROJECT_DIR.parents[1]
+# The checkout root on the host; in a container the project is mounted alone, and its .env lookup finds nothing.
+REPO_ROOT = next((parent for parent in PROJECT_DIR.parents if (parent / "pyproject.toml").exists()), PROJECT_DIR)
 DATA_DIR = PROJECT_DIR / "data"
 # The HuggingFace inference router is OpenAI-compatible, serves both gpt-oss sizes and bills HF credits.
 API_BASE_URL = os.environ.get("W2C_API_BASE_URL", "https://router.huggingface.co/v1")
