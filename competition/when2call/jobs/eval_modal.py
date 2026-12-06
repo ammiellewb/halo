@@ -59,11 +59,8 @@ def _load_env_file() -> dict[str, str]:
     return values
 
 
-secrets = (
-    [modal.Secret.from_dict({"OPENROUTER_API_KEY": _load_env_file().get("OPENROUTER_API_KEY", "")})]
-    if modal.is_local()
-    else []
-)
+# Built on both sides so the function's dependency list matches; the container has no .env and reads an empty value.
+secrets = [modal.Secret.from_dict({"OPENROUTER_API_KEY": _load_env_file().get("OPENROUTER_API_KEY", "")})]
 
 
 def _wait_for_server(server: subprocess.Popen, timeout_s: int = 1800) -> None:
