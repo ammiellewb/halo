@@ -29,8 +29,12 @@ volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 image = (
     modal.Image.from_registry(IMAGE)
     .entrypoint([])
-    # Modal's own startup needs its client in the image: the image's PYTHONPATH loads Halo's sitecustomize first.
-    .run_commands(f"python3 -m pip install --no-cache-dir 'modal=={modal.__version__}'")
+    # The 1.3.0 server image has no bare `python`, which Modal's builder probes, and Modal's own startup needs its client
+    # in the image, since the image's PYTHONPATH loads Halo's sitecustomize first.
+    .run_commands(
+        'ln -sf "$(command -v python3)" /usr/local/bin/python',
+        f"python3 -m pip install --no-cache-dir 'modal=={modal.__version__}'",
+    )
     .env(
         {
             "VLLM_SERVER_DEV_MODE": "0",
