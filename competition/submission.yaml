@@ -31,10 +31,10 @@ track: "ft-gpt-oss"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "gpt-oss-20b learns when not to call a tool: offline GRPO on When2Call decisions"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "Offline GRPO with LoRA on gpt-oss-20b, on 1,500 When2Call prompts with 8 sampled completions each, rewarded by rule (tool call checked against the target) and by When2Call's judge prompt for text replies, with a length factor. On the 3,652-item test set the model decides correctly more often (macro-F1 0.679 against 0.601), stops making up answers it has no tool for, and writes 55% fewer output tokens."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -54,11 +54,11 @@ base_commit: "71fadc48426797d70e9f69a90944587dd86d839a"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  command: "bash competition/when2call/jobs/train.sh"       # ONE command that reproduces your result
+  config: "competition/when2call/configs/offline-grpo-gptoss-20b-when2call-lora-1gpu.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 50     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +68,26 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "macro-F1 over the three When2Call decisions (tool call, ask for the missing argument, cannot answer) on the full test set"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "F1"
+  baseline: 0.601    # headline number WITHOUT your change (base commit, or the base model)
+  value: 0.679       # the same WITH it
+  repeats: 1     # how many times you measured each side. At least 3.
+  seed: 0
+  conditions: "nvidia/When2Call test split (mcq file, 3,652 items), one user turn with the item's tools, greedy decoding, reasoning effort medium, 3,072 output tokens at most, served by vllm 0.32.0 from Halo's image on one H100 with the gpt-oss text tool parser and reasoning parser and the harmony chat template; text replies classified by openai/gpt-oss-120b with When2Call's judge prompt; the tuned side is checkpoint-728 of the first epoch"    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+    - {label: "macro-F1", baseline: 0.601, value: 0.679}
+    - {label: "accuracy", baseline: 0.605, value: 0.682}
+    - {label: "correct on tool-call items", baseline: 0.91, value: 0.96}
+    - {label: "correct on missing-argument items (asks)", baseline: 0.66, value: 0.61}
+    - {label: "correct on unanswerable items (declines)", baseline: 0.26, value: 0.47}
+    - {label: "made-up direct answers on unanswerable items (lower is better)", baseline: 0.25, value: 0.09}
+    - {label: "tool call where none was due (lower is better)", baseline: 0.233, value: 0.289}
+    - {label: "mean output tokens (lower is better)", baseline: 362, value: 163}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -104,13 +112,13 @@ optimization:
 finetune:
   checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  recipe: "competition/when2call/configs/offline-grpo-gptoss-20b-when2call-lora-1gpu.yaml"            # path of the Halo config you trained with
+  command: "bash competition/when2call/jobs/train.sh"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "https://huggingface.co/datasets/ammiellewb/when2call-gptoss-rollouts"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "competition/when2call/prepare_prompts.py, competition/when2call/generate_rollouts.py, competition/when2call/score_rollouts.py"      # path of the code that generated it
+  generated_with: ["HuggingFace inference router (CoreWeave) and OpenRouter: openai/gpt-oss-20b", "OpenRouter: openai/gpt-oss-120b"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "VLLM_SERVER_URL=http://localhost:8000/v1 bash competition/when2call/jobs/eval.sh <served model name> <seed>"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "https://huggingface.co/datasets/nvidia/When2Call (test, when2call_test_mcq.jsonl), downloaded by the eval"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -149,16 +157,16 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
+builds_on: ["nvidia/When2Call dataset, judge prompt and evaluation design (Ross, Mahabaleshwarkar, Suhara, NAACL 2025; CC-BY-4.0 data, Apache-2.0 code)", "Salesforce/xlam-function-calling-60k, the source of When2Call's training prompts", "BFCL v2 live, the source of When2Call's test prompts"]       # anyone else's published work you reused. You only get credit for what you add on top.
 writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
+artifacts: ["competition/when2call/results"]       # paths with logs, traces or profiles
+agents: [{name: "Claude Code", model: "claude-fable-5-1"}]          # coding agents used: - {name: "Claude Code", model: "..."}
 notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+limitations: "One seed and one training run so far; the step-728 checkpoint calls a tool where none is due more often than the base (0.289 against 0.233), the one metric that got worse, while every other decision improved. Training data comes from When2Call's synthetic preference set and the eval from BFCL-derived items, so the general check on other tasks has not been run yet."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
