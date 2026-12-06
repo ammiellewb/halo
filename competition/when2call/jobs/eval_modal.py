@@ -77,7 +77,9 @@ def _wait_for_server(server: subprocess.Popen, timeout_s: int = 1800) -> None:
     raise TimeoutError("vllm serve did not become healthy in time")
 
 
-def evaluate(model_path: str, tag: str, seeds: list[int], limit: int, max_model_len: int) -> list[dict]:
+def evaluate(
+    model_path: str, tag: str, seeds: list[int], limit: int, max_model_len: int, general_limit: int
+) -> list[dict]:
     Path(VOLUME_ROOT, "evals").mkdir(parents=True, exist_ok=True)
     server = subprocess.Popen(
         [
@@ -116,7 +118,24 @@ def evaluate(model_path: str, tag: str, seeds: list[int], limit: int, max_model_
                 check=True,
                 cwd="/eval",
             )  # fmt: skip
-            reports.append(json.loads(output.read_text())["metrics"])
+            general = Path(VOLUME_ROOT, "evals", f"{tag}-general-seed{seed}.json")
+            subprocess.run(
+                [
+                    "python3", "/eval/eval_general.py",
+                    "--base_url", f"http://localhost:{PORT}/v1",
+                    "--api_key_env", "VLLM_API_KEY",
+                    "--model", SERVED_NAME,
+                    "--seed", str(seed),
+                    "--limit", str(general_limit),
+                    "--concurrency", "32",
+                    "--output", str(general),
+                ],
+                check=True,
+                cwd="/eval",
+            )  # fmt: skip
+            reports.append(
+                {**json.loads(output.read_text())["metrics"], "general": json.loads(general.read_text())["metrics"]}
+            )
             volume.commit()
         return reports
     finally:
@@ -124,20 +143,32 @@ def evaluate(model_path: str, tag: str, seeds: list[int], limit: int, max_model_
 
 
 @app.function(image=image, gpu="H100", volumes={VOLUME_ROOT: volume}, secrets=secrets, timeout=3 * 3600)
-def evaluate_h100(model_path: str, tag: str, seeds: list[int], limit: int, max_model_len: int) -> list[dict]:
-    return evaluate(model_path, tag, seeds, limit, max_model_len)
+def evaluate_h100(
+    model_path: str, tag: str, seeds: list[int], limit: int, max_model_len: int, general_limit: int
+) -> list[dict]:
+    return evaluate(model_path, tag, seeds, limit, max_model_len, general_limit)
 
 
 @app.function(image=image, gpu="H200", volumes={VOLUME_ROOT: volume}, secrets=secrets, timeout=3 * 3600)
-def evaluate_h200(model_path: str, tag: str, seeds: list[int], limit: int, max_model_len: int) -> list[dict]:
-    return evaluate(model_path, tag, seeds, limit, max_model_len)
+def evaluate_h200(
+    model_path: str, tag: str, seeds: list[int], limit: int, max_model_len: int, general_limit: int
+) -> list[dict]:
+    return evaluate(model_path, tag, seeds, limit, max_model_len, general_limit)
 
 
 @app.local_entrypoint()
 def main(
-    model_path: str, tag: str, seeds: str = "0", limit: int = 0, max_model_len: int = 16384, gpu: str = "H100"
+    model_path: str,
+    tag: str,
+    seeds: str = "0",
+    limit: int = 0,
+    max_model_len: int = 16384,
+    gpu: str = "H100",
+    general_limit: int = 300,
 ) -> None:
     runner = {"H100": evaluate_h100, "H200": evaluate_h200}[gpu]
-    reports = runner.remote(model_path, tag, [int(seed) for seed in seeds.split(",")], limit, max_model_len)
+    reports = runner.remote(
+        model_path, tag, [int(seed) for seed in seeds.split(",")], limit, max_model_len, general_limit
+    )
     for seed, metrics in zip(seeds.split(","), reports, strict=True):
         print(f"seed {seed}: " + json.dumps({key: value for key, value in metrics.items() if key != "confusion"}))  # noqa: T201
