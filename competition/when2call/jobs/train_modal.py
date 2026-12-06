@@ -1,11 +1,12 @@
 """Run the When2Call offline-GRPO LoRA job on Modal, one GPU, from the root of the checkout.
 
-    modal run competition/when2call/jobs/train_modal.py [--smoke] [--gpu H200]
+    W2C_ROWS=<scored rows> W2C_RUN=<run name> modal run competition/when2call/jobs/train_modal.py [--smoke] [--gpu H200]
 
 The container runs the public Halo image with this checkout's halo/, scripts/, jinja-templates/ and the project's
 configs mounted over the image's copies, the scored rows added as a file, and a Modal Volume for the Hub cache and
 the checkpoints. The base model is public, so no Hub token is needed."""
 
+import os
 import subprocess
 from pathlib import Path
 
@@ -15,7 +16,9 @@ import modal
 REPO_ROOT = Path(__file__).resolve().parents[3] if modal.is_local() else Path("/workspace")
 PROJECT = Path("competition/when2call")
 CONFIG = PROJECT / "configs/offline-grpo-gptoss-20b-when2call-lora-1gpu.yaml"
-ROWS = REPO_ROOT / PROJECT / "data/offline_grpo_train.jsonl"
+# Read on the host, where the image is defined: the rows file to train on and the run's name under checkpoints/.
+ROWS = Path(os.environ.get("W2C_ROWS", REPO_ROOT / PROJECT / "data/offline_grpo_train.jsonl"))
+RUN_NAME = os.environ.get("W2C_RUN", "offline-grpo-gptoss-20b-lora")
 IMAGE = "public.ecr.aws/whitecircle/halo:hopper-1.3.0"
 VOLUME_ROOT = "/mnt/halo"
 
@@ -46,7 +49,7 @@ image = (
 def train(smoke: bool) -> int:
     for subdir in ("hf", "hf/datasets", "tmp", "checkpoints"):
         Path(VOLUME_ROOT, subdir).mkdir(parents=True, exist_ok=True)
-    run_name = "offline-grpo-gptoss-20b-lora" + ("-smoke" if smoke else "")
+    run_name = RUN_NAME + ("-smoke" if smoke else "")
     command = [
         "python",
         "scripts/training/grpo/offline.py",

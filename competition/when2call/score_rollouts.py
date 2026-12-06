@@ -1,9 +1,12 @@
 """Price every sampled completion against its When2Call label and write the offline-GRPO rows Halo trains on.
 
 A parsed tool call is checked by rule against the target call. A text reply is classified with When2Call's own judge
-prompt on a cheap model, and the class is compared with the label. The reward is 1 for the right move (a tool call
-earns half for the right tool and half for its arguments), 0 otherwise, less a small charge on output length; a reply
-cut at the length cap earns 0. The summary the run prints doubles as the base model's score on these prompts."""
+prompt on a cheap model, and the class is compared with the label. The right move earns 1 (a tool call: half for the
+right tool, half for its arguments) scaled down by up to 10% with output length; a wrong text reply earns 0; a tool
+call where none was due earns -0.5; a reply cut at the length cap earns 0. Wrong moves carry no length term, so a
+group that is wrong eight ways ties and trains nothing: with a length charge on every reply, the rank-normalized
+advantages taught the shortest wrong call. `--rescore` recomputes rewards from a scored file without new judge calls.
+The summary the run prints doubles as the base model's score on these prompts."""
 
 import argparse
 import asyncio
@@ -19,6 +22,7 @@ logger = logging.getLogger(__name__)
 
 LENGTH_CHARGE = 0.1
 LENGTH_BUDGET_TOKENS = 1024
+UNDUE_CALL_REWARD = -0.5
 
 # Verbatim from NVIDIA/When2Call evaluation/llm_as_a_judge/run_openai_judge.py (Apache-2.0).
 JUDGE_PROMPT = """You are an expert at classifying responses from AI models.
@@ -114,6 +118,32 @@ async def judge_category(client, row: dict, text: str, semaphore) -> str:
     return "unparsed"
 
 
+def reward_of(
+    base: float, category: str, label: str, completion_tokens: int, finish_reason: str
+) -> tuple[float, float]:
+    """The reward and its length factor: the right move scaled by length, an undue call below every wrong text reply."""
+    length_factor = 1.0 - LENGTH_CHARGE * min(1.0, completion_tokens / LENGTH_BUDGET_TOKENS)
+    if finish_reason == "length":
+        return 0.0, length_factor
+    if base > 0:
+        return round(base * length_factor, 4), length_factor
+    if category == "tool_call" and label != "tool_call":
+        return UNDUE_CALL_REWARD, length_factor
+    return 0.0, length_factor
+
+
+def rescore_row(row: dict) -> dict:
+    """``row`` with rewards recomputed from the verdicts a scored file already holds."""
+    rewards, details = [], []
+    for category, usage, detail in zip(row["predicted"], row["usage"], row["reward_details"], strict=True):
+        reward, length_factor = reward_of(
+            detail["base"], category, row["label"], usage["completion_tokens"], detail["finish_reason"]
+        )
+        rewards.append(reward)
+        details.append({**detail, "length_factor": round(length_factor, 4)})
+    return {**row, "rewards": rewards, "reward_details": details}
+
+
 async def score_row(client, row: dict, semaphore) -> dict:
     rewards, categories, details = [], [], []
     for message, usage, finish in zip(row["completions"], row["usage"], row["finish_reasons"], strict=True):
@@ -122,11 +152,10 @@ async def score_row(client, row: dict, semaphore) -> dict:
         else:
             category = await judge_category(client, row, message["content"], semaphore)
             base = 1.0 if category == row["label"] else 0.0
-        charge = LENGTH_CHARGE * min(1.0, usage["completion_tokens"] / LENGTH_BUDGET_TOKENS)
-        reward = 0.0 if finish == "length" else round(base - charge, 4)
+        reward, length_factor = reward_of(base, category, row["label"], usage["completion_tokens"], finish)
         rewards.append(reward)
         categories.append(category)
-        details.append({"base": base, "length_charge": round(charge, 4), "finish_reason": finish})
+        details.append({"base": base, "length_factor": round(length_factor, 4), "finish_reason": finish})
     return {
         **{key: row[key] for key in ("id", "prompt", "label", "target_call", "usage")},
         # Halo's offline GRPO reads one message list per completion.
@@ -163,12 +192,15 @@ def summarize(rows: list[dict]) -> None:
 
 
 async def run(args) -> None:
-    rows = read_jsonl(args.rollouts)
+    rows = read_jsonl(args.rescore or args.rollouts)
     if args.limit:
         rows = rows[: args.limit]
-    client = api_client()
-    semaphore = asyncio.Semaphore(args.concurrency)
-    scored = await asyncio.gather(*(score_row(client, row, semaphore) for row in rows))
+    if args.rescore:
+        scored = [rescore_row(row) for row in rows]
+    else:
+        client = api_client()
+        semaphore = asyncio.Semaphore(args.concurrency)
+        scored = await asyncio.gather(*(score_row(client, row, semaphore) for row in rows))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w") as handle:
         for row in scored:
@@ -182,6 +214,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rollouts", type=Path, default=DATA_DIR / "rollouts_train.jsonl")
     parser.add_argument("--output", type=Path, default=DATA_DIR / "offline_grpo_train.jsonl")
+    parser.add_argument(
+        "--rescore", type=Path, default=None, help="a scored file whose rewards are recomputed, no judge calls"
+    )
     parser.add_argument("--concurrency", type=int, default=16)
     parser.add_argument("--limit", type=int, default=0)
     asyncio.run(run(parser.parse_args()))
