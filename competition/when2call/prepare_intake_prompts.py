@@ -463,6 +463,8 @@ async def generate_case(client, plan: dict, args, semaphore) -> dict | None:
                     response_format={"type": "json_object"},
                 )
             generated = json.loads(response.choices[0].message.content or "{}")
+            if not isinstance(generated, dict):
+                raise ValueError("the reply is not a JSON object")
         except Exception as error:  # noqa: BLE001 - a bad generation is retried, then dropped
             logger.warning("generation failed (%s): %s", attempt + 1, str(error)[:160])
             continue
