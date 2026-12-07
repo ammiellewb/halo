@@ -16,7 +16,7 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from settings import CATEGORIES, DATA_DIR, JUDGE_MODEL, api_client, configure_logging
+from settings import DATA_DIR, JUDGE_MODEL, api_client, configure_logging
 
 logger = logging.getLogger(__name__)
 
@@ -67,6 +67,19 @@ def read_jsonl(path: Path) -> list[dict]:
 
 def normalize(value) -> str:
     return re.sub(r"\s+", " ", str(value)).strip().lower()
+
+
+BOXED = re.compile(r"\\boxed\{([^{}]*)\}")
+
+
+def _clean_number(text: str) -> str:
+    return re.sub(r"[,$\s]", "", text).rstrip(".").lower()
+
+
+def score_anchor(message: dict, gold_answer: str) -> float:
+    """1 when the reply's last boxed number is the gold answer, after commas, dollar signs and spaces are stripped."""
+    boxes = BOXED.findall(message.get("content") or "")
+    return 1.0 if boxes and _clean_number(boxes[-1]) == _clean_number(gold_answer) else 0.0
 
 
 def argument_match(predicted: dict, target: dict) -> float:
@@ -147,7 +160,10 @@ def rescore_row(row: dict) -> dict:
 async def score_row(client, row: dict, semaphore) -> dict:
     rewards, categories, details = [], [], []
     for message, usage, finish in zip(row["completions"], row["usage"], row["finish_reasons"], strict=True):
-        if "tool_calls" in message:
+        if row["label"] == "gsm8k":
+            category = "tool_call" if "tool_calls" in message else "answer"
+            base = 0.0 if "tool_calls" in message else score_anchor(message, row["gold_answer"])
+        elif "tool_calls" in message:
             base, category = score_tool_call(message, row["label"], row["target_call"])
         else:
             category = await judge_category(client, row, message["content"], semaphore)
@@ -158,6 +174,7 @@ async def score_row(client, row: dict, semaphore) -> dict:
         details.append({"base": base, "length_factor": round(length_factor, 4), "finish_reason": finish})
     return {
         **{key: row[key] for key in ("id", "prompt", "label", "target_call", "usage")},
+        **({"gold_answer": row["gold_answer"]} if "gold_answer" in row else {}),
         # Halo's offline GRPO reads one message list per completion.
         "completions": [[message] for message in row["completions"]],
         # A JSON string keeps every row's tool schemas apart; as nested dicts, Arrow would merge their property sets.
@@ -176,13 +193,13 @@ def summarize(rows: list[dict]) -> None:
             by_label[row["label"]][category] += 1
             tokens[row["label"]].append(usage["completion_tokens"])
     logger.info("base model on these prompts (per label: predicted category shares, mean output tokens)")
-    for label in ("tool_call", "request_for_info", "cannot_answer"):
+    for label in ("tool_call", "request_for_info", "cannot_answer", "gsm8k"):
         counts = by_label.get(label)
         if not counts:
             continue
         total = sum(counts.values())
         shares = ", ".join(
-            f"{category}={counts[category] / total:.2f}" for category in (*CATEGORIES, "unparsed") if counts[category]
+            f"{category}={count / total:.2f}" for category, count in sorted(counts.items(), key=lambda item: -item[1])
         )
         mean_tokens = sum(tokens[label]) / max(1, len(tokens[label]))
         logger.info(f"  {label:17s} n={total:5d}  {shares}  tokens={mean_tokens:.0f}")
