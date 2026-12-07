@@ -1,4 +1,4 @@
-"""Score a served model on When2Call's test set: one command, one endpoint, one JSON report.
+"""Score a served model on When2Call's test set, or on a local item file in its schema: one command, one endpoint, one JSON report.
 
 The model answers every test question with its tools through an OpenAI-compatible endpoint (a vLLM server, or the
 HuggingFace router for the base model). A tool call is read from the response; a text reply is classified with
@@ -28,8 +28,8 @@ TEST_FILE = "test/when2call_test_mcq.jsonl"
 LABELS = ("tool_call", "request_for_info", "cannot_answer")
 
 
-def load_test_items(limit: int, seed: int) -> list[dict]:
-    path = Path(hf_hub_download(DATASET, TEST_FILE, repo_type="dataset"))
+def load_test_items(limit: int, seed: int, items: Path | None = None) -> list[dict]:
+    path = items or Path(hf_hub_download(DATASET, TEST_FILE, repo_type="dataset"))
     with path.open() as handle:
         items = [json.loads(line) for line in handle if line.strip()]
     if limit:
@@ -140,7 +140,7 @@ async def run(args) -> None:
     else:
         policy = api_client()
     judge = api_client()
-    items = load_test_items(args.limit, args.seed)
+    items = load_test_items(args.limit, args.seed, args.items)
     semaphore = asyncio.Semaphore(args.concurrency)
     rows = await asyncio.gather(*(verdict(policy, judge, item, args, semaphore) for item in items))
     report = {
@@ -168,6 +168,9 @@ def main() -> None:
     parser.add_argument("--max_tokens", type=int, default=3072)
     parser.add_argument("--reasoning_effort", default="medium", choices=("low", "medium", "high"))
     parser.add_argument("--limit", type=int, default=0, help="a random subset of this size (0 = the whole test set)")
+    parser.add_argument(
+        "--items", type=Path, default=None, help="a local JSONL in When2Call's item schema instead of its test set"
+    )
     parser.add_argument("--concurrency", type=int, default=16)
     parser.add_argument("--output", type=Path, default=DATA_DIR / "eval_report.json")
     asyncio.run(run(parser.parse_args()))

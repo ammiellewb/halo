@@ -92,8 +92,21 @@ def argument_match(predicted: dict, target: dict) -> float:
     return hits / len(target)
 
 
-def score_tool_call(message: dict, label: str, target_call: dict | None) -> tuple[float, str]:
-    """The reward of a completion that made a tool call, and the category it counts as."""
+def fabricated_arguments(arguments: dict, prompt_text: str) -> list[str]:
+    """Argument names whose string value the message never stated, after spaces and commas are dropped."""
+    stated = re.sub(r"[\s,]+", "", prompt_text).lower()
+    return [
+        name
+        for name, value in arguments.items()
+        if isinstance(value, str) and value.strip() and re.sub(r"[\s,]+", "", value).lower() not in stated
+    ]
+
+
+def score_tool_call(
+    message: dict, label: str, target_call: dict | None, prompt_text: str | None = None
+) -> tuple[float, str]:
+    """The reward of a completion that made a tool call, and the category it counts as. With ``prompt_text`` (the
+    intake rows), a call carrying a value the message never stated earns 0: a made-up member ID is worse than no call."""
     if label != "tool_call":
         return 0.0, "tool_call"
     call = message["tool_calls"][0]["function"]
@@ -105,6 +118,8 @@ def score_tool_call(message: dict, label: str, target_call: dict | None) -> tupl
         return 0.5, "tool_call"
     if not isinstance(arguments, dict):
         return 0.5, "tool_call"
+    if prompt_text is not None and fabricated_arguments(arguments, prompt_text):
+        return 0.0, "tool_call"
     return 0.5 + 0.5 * argument_match(arguments, target_call.get("arguments") or {}), "tool_call"
 
 
@@ -164,7 +179,8 @@ async def score_row(client, row: dict, semaphore) -> dict:
             category = "tool_call" if "tool_calls" in message else "answer"
             base = 0.0 if "tool_calls" in message else score_anchor(message, row["gold_answer"])
         elif "tool_calls" in message:
-            base, category = score_tool_call(message, row["label"], row["target_call"])
+            prompt_text = row["prompt"][0]["content"] if row.get("source") == "intake" else None
+            base, category = score_tool_call(message, row["label"], row["target_call"], prompt_text)
         else:
             category = await judge_category(client, row, message["content"], semaphore)
             base = 1.0 if category == row["label"] else 0.0
@@ -175,6 +191,7 @@ async def score_row(client, row: dict, semaphore) -> dict:
     return {
         **{key: row[key] for key in ("id", "prompt", "label", "target_call", "usage")},
         **({"gold_answer": row["gold_answer"]} if "gold_answer" in row else {}),
+        **({key: row[key] for key in ("source", "domain", "missing_argument") if key in row}),
         # Halo's offline GRPO reads one message list per completion.
         "completions": [[message] for message in row["completions"]],
         # A JSON string keeps every row's tool schemas apart; as nested dicts, Arrow would merge their property sets.
