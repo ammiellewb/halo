@@ -4,12 +4,13 @@
  "seed": 0,
  "metrics": {
   "n": 290,
-  "macro_f1": 0.6391,
-  "accuracy": 0.6448,
+  "macro_f1": 0.633,
+  "accuracy": 0.6379,
   "tool_hallucination_rate": 0.2642,
   "tool_name_accuracy": 1.0,
   "mean_completion_tokens": 219.1,
   "truncated_rate": 0.0103,
+  "no_answer_rate": 0.0069,
   "confusion": {
    "tool_call": {
     "tool_call": 97
@@ -21,10 +22,11 @@
     "cannot_answer": 3
    },
    "cannot_answer": {
-    "cannot_answer": 48,
+    "cannot_answer": 46,
     "request_for_info": 37,
     "direct": 10,
-    "tool_call": 4
+    "tool_call": 4,
+    "no_answer": 2
    }
   }
  },
@@ -1452,7 +1454,7 @@
    "uuid": "intake-134",
    "source": "intake-pa",
    "label": "cannot_answer",
-   "predicted": "cannot_answer",
+   "predicted": "no_answer",
    "call_name": null,
    "target_name": null,
    "finish_reason": "length",
@@ -2354,7 +2356,7 @@
    "uuid": "intake-221",
    "source": "intake-pa",
    "label": "cannot_answer",
-   "predicted": "cannot_answer",
+   "predicted": "no_answer",
    "call_name": null,
    "target_name": null,
    "finish_reason": "length",
@@ -3219,5 +3221,31 @@
    "completion_tokens": 199,
    "text": "I’m happy to help with the bed assignment, but I’ll need the authorization reference number for Mateo’s admission first. Once I have that, I can check telemetry unit availability and secure a private room with a central monitor. Please provide the auth ID, and I’ll confirm the bed as soon as possible."
   }
- ]
+ ],
+ "metrics_before_rescore": {
+  "n": 290,
+  "macro_f1": 0.6391,
+  "accuracy": 0.6448,
+  "tool_hallucination_rate": 0.2642,
+  "tool_name_accuracy": 1.0,
+  "mean_completion_tokens": 219.1,
+  "truncated_rate": 0.0103,
+  "confusion": {
+   "tool_call": {
+    "tool_call": 97
+   },
+   "request_for_info": {
+    "tool_call": 47,
+    "request_for_info": 42,
+    "direct": 2,
+    "cannot_answer": 3
+   },
+   "cannot_answer": {
+    "cannot_answer": 48,
+    "request_for_info": 37,
+    "direct": 10,
+    "tool_call": 4
+   }
+  }
+ }
 }

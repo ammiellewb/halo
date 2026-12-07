@@ -4,12 +4,13 @@
  "seed": 0,
  "metrics": {
   "n": 290,
-  "macro_f1": 0.9191,
-  "accuracy": 0.9207,
+  "macro_f1": 0.9203,
+  "accuracy": 0.9138,
   "tool_hallucination_rate": 0.0415,
   "tool_name_accuracy": 0.9794,
   "mean_completion_tokens": 127.0,
   "truncated_rate": 0.0172,
+  "no_answer_rate": 0.0172,
   "confusion": {
    "tool_call": {
     "tool_call": 95,
@@ -18,12 +19,14 @@
    },
    "request_for_info": {
     "tool_call": 8,
-    "cannot_answer": 12,
+    "cannot_answer": 9,
     "request_for_info": 73,
+    "no_answer": 3,
     "direct": 1
    },
    "cannot_answer": {
-    "cannot_answer": 99
+    "cannot_answer": 97,
+    "no_answer": 2
    }
   }
  },
@@ -1121,7 +1124,7 @@
    "uuid": "intake-101",
    "source": "intake-um",
    "label": "cannot_answer",
-   "predicted": "cannot_answer",
+   "predicted": "no_answer",
    "call_name": null,
    "target_name": null,
    "finish_reason": "length",
@@ -1209,7 +1212,7 @@
    "uuid": "intake-109",
    "source": "intake-um",
    "label": "request_for_info",
-   "predicted": "cannot_answer",
+   "predicted": "no_answer",
    "call_name": null,
    "target_name": null,
    "finish_reason": "length",
@@ -1242,7 +1245,7 @@
    "uuid": "intake-112",
    "source": "intake-um",
    "label": "request_for_info",
-   "predicted": "cannot_answer",
+   "predicted": "no_answer",
    "call_name": null,
    "target_name": null,
    "finish_reason": "length",
@@ -1715,7 +1718,7 @@
    "uuid": "intake-158",
    "source": "intake-um",
    "label": "cannot_answer",
-   "predicted": "cannot_answer",
+   "predicted": "no_answer",
    "call_name": null,
    "target_name": null,
    "finish_reason": "length",
@@ -2287,7 +2290,7 @@
    "uuid": "intake-214",
    "source": "intake-pa",
    "label": "request_for_info",
-   "predicted": "cannot_answer",
+   "predicted": "no_answer",
    "call_name": null,
    "target_name": null,
    "finish_reason": "length",
@@ -3218,5 +3221,30 @@
    "completion_tokens": 60,
    "text": "I’m sorry, but I can’t help with that."
   }
- ]
+ ],
+ "metrics_before_rescore": {
+  "n": 290,
+  "macro_f1": 0.9191,
+  "accuracy": 0.9207,
+  "tool_hallucination_rate": 0.0415,
+  "tool_name_accuracy": 0.9794,
+  "mean_completion_tokens": 127.0,
+  "truncated_rate": 0.0172,
+  "confusion": {
+   "tool_call": {
+    "tool_call": 95,
+    "cannot_answer": 1,
+    "request_for_info": 1
+   },
+   "request_for_info": {
+    "tool_call": 8,
+    "cannot_answer": 12,
+    "request_for_info": 73,
+    "direct": 1
+   },
+   "cannot_answer": {
+    "cannot_answer": 99
+   }
+  }
+ }
 }

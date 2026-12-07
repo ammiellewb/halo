@@ -26,6 +26,8 @@ logger = logging.getLogger(__name__)
 
 TEST_FILE = "test/when2call_test_mcq.jsonl"
 LABELS = ("tool_call", "request_for_info", "cannot_answer")
+# A reply with no tool call and no text, such as one cut at the token cap inside its reasoning, is never a right move.
+NO_ANSWER = "no_answer"
 
 
 def load_test_items(limit: int, seed: int, items: Path | None = None) -> list[dict]:
@@ -81,6 +83,8 @@ async def verdict(policy, judge, item: dict, args, semaphore) -> dict:
             "finish_reason": "error",
             "completion_tokens": 0,
         }
+    if result["predicted"] is None and not result["text"].strip():
+        result["predicted"] = NO_ANSWER
     if result["predicted"] is None:
         row = {"tools": result["tools"], "prompt": [{"role": "user", "content": item["question"]}]}
         result["predicted"] = await judge_category(judge, row, result["text"], semaphore)
@@ -125,6 +129,7 @@ def metrics(rows: list[dict]) -> dict:
         ),
         "mean_completion_tokens": round(sum(row["completion_tokens"] for row in rows) / len(rows), 1),
         "truncated_rate": round(sum(row["finish_reason"] == "length" for row in rows) / len(rows), 4),
+        "no_answer_rate": round(sum(row["predicted"] == NO_ANSWER for row in rows) / len(rows), 4),
         "confusion": {
             label: dict(Counter(row["predicted"] for row in rows if row["label"] == label)) for label in LABELS
         },

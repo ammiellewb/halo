@@ -7,7 +7,7 @@
 set -euo pipefail
 
 ROWS_REPO=${W2C_DATASET_REPO:-ammiellewb/when2call-gptoss-rollouts}
-ROWS_FILE=${W2C_ROWS_FILE:-offline_grpo_train_v2.jsonl}
+ROWS_FILE=${W2C_ROWS_FILE:-offline_grpo_train_v6.jsonl}
 OUTPUT_DIR=${1:-${HALO_DATA_ROOT:-/data}/checkpoints/when2call/offline-grpo-gptoss-20b-lora}
 CONFIG=competition/when2call/configs/offline-grpo-gptoss-20b-when2call-lora-1gpu.yaml
 
