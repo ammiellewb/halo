@@ -44,7 +44,9 @@ image = (
         }
     )
     .add_local_dir(REPO_ROOT / "jinja-templates", remote_path="/jinja-templates")
-    .add_local_dir(REPO_ROOT / PROJECT, remote_path="/eval", ignore=["data", "jobs", "results", "__pycache__", "*.log"])
+    .add_local_dir(
+        REPO_ROOT / PROJECT, remote_path="/eval", ignore=["data", "jobs", "results", "__pycache__", "*.log"]
+    )
 )
 
 

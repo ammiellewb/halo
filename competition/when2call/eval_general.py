@@ -57,10 +57,12 @@ async def solve(client, model: str, item: dict, args, semaphore) -> dict:
                 reasoning_effort=args.reasoning_effort,
             )
         choice = response.choices[0]
-        text, finish, tokens = choice.message.content or "", choice.finish_reason, response.usage.completion_tokens
+        message = choice.message
+        text, finish, tokens = message.content or "", choice.finish_reason, response.usage.completion_tokens
+        reasoning = getattr(message, "reasoning", None) or getattr(message, "reasoning_content", None) or ""
     except Exception as error:  # noqa: BLE001 - a refused item scores as wrong, and the run goes on
         logger.warning("item failed: %s", str(error)[:200])
-        text, finish, tokens = str(error)[:500], "error", 0
+        text, finish, tokens, reasoning = str(error)[:500], "error", 0, ""
     predicted = predicted_answer(text)
     return {
         "question": item["question"],
@@ -69,6 +71,8 @@ async def solve(client, model: str, item: dict, args, semaphore) -> dict:
         "correct": predicted == gold_answer(item),
         "finish_reason": finish,
         "completion_tokens": tokens,
+        "text": text,
+        "reasoning": reasoning[:4000],
     }
 
 
