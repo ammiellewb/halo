@@ -254,6 +254,8 @@ LAST = [
     "Fitzgerald",
 ]
 FREE_TEXT = {"clinical_summary", "reason", "rationale", "items", "goals", "preferred_times", "primary_condition"}
+# Identifier-like arguments stay unique across a run; the other pools are too small for that.
+UNIQUE = {"member_id", "auth_id", "case_id", "provider_npi", "phone", "policy_id"}
 
 
 def random_date(rng: random.Random, start: tuple[int, int, int], days: int) -> str:
@@ -379,11 +381,12 @@ def plan_case(rng: random.Random, index: int, used_ids: set) -> dict:
         if arg == missing:
             continue
         value = draw_value(rng, arg)
-        while isinstance(value, str) and value in used_ids:
+        while arg in UNIQUE and value in used_ids:
             value = draw_value(rng, arg)
         if value is not None:
             values[arg] = value
-            used_ids.add(str(value))
+            if arg in UNIQUE:
+                used_ids.add(value)
     return {
         "domain": domain,
         "label": label,
