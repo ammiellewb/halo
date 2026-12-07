@@ -17,7 +17,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 gpt-oss-20b is a local-agent model, and the base release decides badly when a tool call is not the right move. On When2Call it calls a tool on 31% of the prompts that lack a required argument, and it makes up an answer on 25% of the prompts no tool can serve. On the project's own healthcare intake cases it calls anyway on half of the missing-argument messages.
 
-The project post-trains it with Halo's offline GRPO: LoRA on attention and experts, one GPU, 2,651 groups of 8 completions sampled from the base model. The groups are 1,352 When2Call prompts that carry tools, 881 synthetic intake cases for prior authorization, utilization management and care management written by an open model around identifiers the generator draws itself, and 500 GSM8K questions that anchor general reasoning. A tool call is rewarded by rule against the target call and earns 0 when it passes a value the message never stated. A text reply is classified with When2Call's own judge prompt and rewarded when its class matches the label. A correct move is scaled down by up to 10% with output length, a wrong text reply earns 0, and an undue tool call earns -0.25, under a KL term of 0.005 toward the base. Nothing in Halo changed: the work is the data, the reward, the recipe and the evals under `competition/when2call/`.
+The project post-trains it with Halo's offline GRPO: LoRA on attention and experts, one GPU, 2,651 groups of 8 completions sampled from the base model. The groups are 1,352 When2Call prompts that carry tools, 881 synthetic intake cases, and 500 GSM8K questions that anchor general reasoning. The intake cases cover prior authorization, utilization management and care management; an open model writes each one around identifiers the generator draws itself. A tool call is rewarded by rule against the target call and earns 0 when it passes a value the message never stated. A text reply is classified with When2Call's own judge prompt and rewarded when its class matches the label. A correct move is scaled down by up to 10% with output length. A wrong text reply earns 0 and an undue tool call -0.25, under a KL term of 0.005 toward the base. Nothing in Halo changed: the work is the data, the reward, the recipe and the evals under `competition/when2call/`.
 
 ## Result
 
@@ -33,9 +33,9 @@ On When2Call's 3,652-item test set, macro-F1 over the three decisions rises from
 - replies cut at the 3,072-token cap with no text: from 0.037 to 0.057
 - mean output tokens: from 362 to 330
 
-On the 290-item intake test set, generated with a seed the training set never saw, macro-F1 rises from 0.633 to 0.965, undue tool calls fall from 0.264 to 0.031, and mean output length from 219 to 103 tokens. On 300 GSM8K questions the tuned model scores 0.94 against the base's 0.94.
+The 290-item intake test set was generated with a seed the training set never saw. There, macro-F1 rises from 0.633 to 0.965 and undue tool calls fall from 0.264 to 0.031, while mean output length drops from 219 to 103 tokens. On 300 GSM8K questions the tuned model scores 0.94 against the base's 0.94.
 
-Training took 95 minutes on one H200, 1,326 optimizer steps of 16 completions. Earlier runs are kept under `competition/when2call/results/`: a reward that charged every reply for length taught the shortest wrong call, and a reward without a KL term or anchors collapsed reasoning on math questions into repetition.
+Training took 95 minutes on one H200, 1,326 optimizer steps of 16 completions. Earlier runs are kept under `competition/when2call/results/`. A reward that charged every reply for length taught the shortest wrong call. A reward without a KL term or anchors collapsed reasoning on math questions into repetition.
 
 ## How to reproduce
 
