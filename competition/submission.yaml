@@ -115,7 +115,7 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: "https://huggingface.co/ammiellewb/gpt-oss-20b-when2call-lora-v2"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "https://huggingface.co/ammiellewb/gpt-oss-20b-tool-decisions-lora"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
   recipe: "competition/when2call/configs/offline-grpo-gptoss-20b-when2call-lora-1gpu.yaml"            # path of the Halo config you trained with
   command: "bash competition/when2call/jobs/train.sh"           # the training command you ran. Its seed goes in result.seed.
