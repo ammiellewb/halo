@@ -15,4 +15,4 @@ mkdir -p /data/when2call
 hf download "$ROWS_REPO" "$ROWS_FILE" --repo-type dataset --local-dir /data/when2call
 [ "$ROWS_FILE" = offline_grpo_train.jsonl ] || cp -f "/data/when2call/$ROWS_FILE" /data/when2call/offline_grpo_train.jsonl
 
-python scripts/training/grpo/offline.py "$CONFIG" --output_dir="$OUTPUT_DIR" --report_to=none
+python scripts/training/grpo/offline.py "$CONFIG" --output_dir="$OUTPUT_DIR" --report_to=none --kl_beta=0.005

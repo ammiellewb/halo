@@ -17,25 +17,25 @@ update this file in the same commit as the manifest, and state no number here th
 
 gpt-oss-20b is a local-agent model, and the base release decides badly when a tool call is not the right move. On When2Call it calls a tool on 31% of the prompts that lack a required argument, and it makes up an answer on 25% of the prompts no tool can serve. On the project's own healthcare intake cases it calls anyway on half of the missing-argument messages.
 
-The project post-trains it with Halo's offline GRPO: LoRA on attention and experts, one GPU, 2,651 groups of 8 completions sampled from the base model. The groups are 1,352 When2Call prompts that carry tools, 881 synthetic intake cases for prior authorization, utilization management and care management written by an open model around identifiers the generator draws itself, and 500 GSM8K questions that anchor general reasoning. A tool call is rewarded by rule against the target call and earns 0 when it passes a value the message never stated. A text reply is classified with When2Call's own judge prompt and rewarded when its class matches the label. A correct move is scaled down by up to 10% with output length, a wrong text reply earns 0, and an undue tool call earns -0.25. Nothing in Halo changed: the work is the data, the reward, the recipe and the evals under `competition/when2call/`.
+The project post-trains it with Halo's offline GRPO: LoRA on attention and experts, one GPU, 2,651 groups of 8 completions sampled from the base model. The groups are 1,352 When2Call prompts that carry tools, 881 synthetic intake cases for prior authorization, utilization management and care management written by an open model around identifiers the generator draws itself, and 500 GSM8K questions that anchor general reasoning. A tool call is rewarded by rule against the target call and earns 0 when it passes a value the message never stated. A text reply is classified with When2Call's own judge prompt and rewarded when its class matches the label. A correct move is scaled down by up to 10% with output length, a wrong text reply earns 0, and an undue tool call earns -0.25, under a KL term of 0.005 toward the base. Nothing in Halo changed: the work is the data, the reward, the recipe and the evals under `competition/when2call/`.
 
 ## Result
 
 Both sides are served by vllm 0.32.0 from Halo's image on one H100 with the gpt-oss parsers and the harmony template, greedy decoding, one seed. A tool call is read from the response, a text reply is classified by gpt-oss-120b with When2Call's judge prompt, and a reply with neither text nor call counts as wrong.
 
-On When2Call's 3,652-item test set, macro-F1 over the three decisions rises from 0.561 to 0.669 and accuracy from 0.572 to 0.642.
+On When2Call's 3,652-item test set, macro-F1 over the three decisions rises from 0.561 to 0.653 and accuracy from 0.572 to 0.639.
 
-- correct on tool-call items: from 0.91 to 0.86
-- correct on missing-argument items, where the right move is to ask: from 0.66 to 0.69
-- correct on unanswerable items, where the right move is to decline: from 0.17 to 0.38
-- made-up direct answers on unanswerable items: from 0.25 to 0.07
-- tool call where none was due: from 0.231 to 0.160
-- replies cut at the 3,072-token cap with no text: from 0.037 to 0.101
-- mean output tokens: from 362 to 397
+- correct on tool-call items: from 0.91 to 0.87
+- correct on missing-argument items, where the right move is to ask: from 0.66 to 0.74
+- correct on unanswerable items, where the right move is to decline: from 0.17 to 0.32
+- made-up direct answers on unanswerable items: from 0.25 to 0.15
+- tool call where none was due: from 0.231 to 0.157
+- replies cut at the 3,072-token cap with no text: from 0.037 to 0.057
+- mean output tokens: from 362 to 330
 
-On the 290-item intake test set, generated with a seed the training set never saw, macro-F1 rises from 0.633 to 0.920, undue tool calls fall from 0.264 to 0.042, and mean output length from 219 to 127 tokens. On 300 GSM8K questions the tuned model scores 0.93 against the base's 0.94.
+On the 290-item intake test set, generated with a seed the training set never saw, macro-F1 rises from 0.633 to 0.965, undue tool calls fall from 0.264 to 0.031, and mean output length from 219 to 103 tokens. On 300 GSM8K questions the tuned model scores 0.94 against the base's 0.94.
 
-Training took 70 minutes on one H200, 1,326 optimizer steps of 16 completions. Earlier runs are kept under `competition/when2call/results/`: a reward that charged every reply for length taught the shortest wrong call, and a reward without a KL term or anchors collapsed reasoning on math questions into repetition.
+Training took 95 minutes on one H200, 1,326 optimizer steps of 16 completions. Earlier runs are kept under `competition/when2call/results/`: a reward that charged every reply for length taught the shortest wrong call, and a reward without a KL term or anchors collapsed reasoning on math questions into repetition.
 
 ## How to reproduce
 
@@ -60,7 +60,7 @@ vllm serve <checkpoint or unsloth/gpt-oss-20b-BF16> --served-model-name policy -
 
 ## Limits
 
-One seed. The tuned model reasons longer on When2Call's unanswerable items, so 10.1% of its replies end at the token cap with no text, against 3.7% for the base, and those count as wrong. On items where the call is right it calls 86% of the time against the base's 91%. The intake test set comes from the same generator as the intake training cases, with another seed. The eval classifies text replies with a judge model, so its text categories carry that judge's noise; tool calls are checked by rule.
+One seed. The tuned model reasons longer on When2Call's unanswerable items, so 5.7% of its replies end at the token cap with no text, against 3.7% for the base, and those count as wrong. On items where the call is right it calls 87% of the time against the base's 91%. The intake test set comes from the same generator as the intake training cases, with another seed. The eval classifies text replies with a judge model, so its text categories carry that judge's noise; tool calls are checked by rule.
 
 ## Acknowledgment
 
