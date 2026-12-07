@@ -1,12 +1,15 @@
-"""Score a gpt-oss-20b checkpoint on When2Call's test set on Modal: serve it with Halo's vLLM image, then run the
-project's eval against the server, once per seed. From the root of the checkout:
+"""Score a gpt-oss-20b checkpoint on Modal: serve it with Halo's vLLM image, then run the project's eval suites
+against the server, once per seed. From the root of the checkout:
 
     modal run competition/when2call/jobs/eval_modal.py --model-path unsloth/gpt-oss-20b-BF16 --tag base
     modal run competition/when2call/jobs/eval_modal.py --model-path /mnt/halo/checkpoints/when2call/<run>/checkpoint-<n> --tag tuned
+    modal run competition/when2call/jobs/eval_modal.py --model-path ... --tag base --suites intake,general   # a subset
 
-The server takes the flags Halo's compose file gives a gpt-oss server (the text tool parser and the reasoning parser
-from the image, the harmony chat template), so base and tuned are scored on one serving setup. Reports land on the
-halo-runs Volume under evals/. The judge calls go to OpenRouter with the key from the repo-root .env."""
+The suites: `when2call` (the 3,652-item test set), `intake` (the project's generated intake test items) and `general`
+(a GSM8K slice). The server takes the flags Halo's compose file gives a gpt-oss server (the text tool parser and the
+reasoning parser from the image, the harmony chat template), so base and tuned are scored on one serving setup.
+Reports land on the halo-runs Volume under evals/. The judge calls go to OpenRouter with the key from the repo-root
+.env."""
 
 import json
 import subprocess
@@ -22,6 +25,7 @@ IMAGE = "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0"
 VOLUME_ROOT = "/mnt/halo"
 PORT = 8000
 SERVED_NAME = "policy"
+SUITES = ("when2call", "intake", "general")
 
 app = modal.App("w2c-eval-gptoss-20b")
 volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
@@ -47,6 +51,7 @@ image = (
     .add_local_dir(
         REPO_ROOT / PROJECT, remote_path="/eval", ignore=["data", "jobs", "results", "__pycache__", "*.log"]
     )
+    .add_local_file(REPO_ROOT / PROJECT / "data/intake_test_items.jsonl", remote_path="/eval/intake_test_items.jsonl")
 )
 
 
@@ -79,10 +84,11 @@ def _wait_for_server(server: subprocess.Popen, timeout_s: int = 1800) -> None:
     raise TimeoutError("vllm serve did not become healthy in time")
 
 
-def _run_eval(script: str, seed: int, limit: int, output: Path) -> dict:
+def _run_eval(script: str, seed: int, limit: int, output: Path, extra: tuple[str, ...] = ()) -> dict:
     subprocess.run(
         [
             "python3", f"/eval/{script}",
+            *extra,
             "--base_url", f"http://localhost:{PORT}/v1",
             "--api_key_env", "VLLM_API_KEY",
             "--model", SERVED_NAME,
@@ -98,8 +104,11 @@ def _run_eval(script: str, seed: int, limit: int, output: Path) -> dict:
 
 
 def evaluate(
-    model_path: str, tag: str, seeds: list[int], limit: int, max_model_len: int, general_limit: int, general_only: bool
+    model_path: str, tag: str, seeds: list[int], limit: int, max_model_len: int, general_limit: int, suites: list[str]
 ) -> list[dict]:
+    unknown = set(suites) - set(SUITES)
+    if unknown:
+        raise ValueError(f"unknown suites {sorted(unknown)}; choose from {SUITES}")
     Path(VOLUME_ROOT, "evals").mkdir(parents=True, exist_ok=True)
     server = subprocess.Popen(
         [
@@ -123,15 +132,27 @@ def evaluate(
         _wait_for_server(server)
         reports = []
         for seed in seeds:
-            metrics = {}
-            if not general_only:
-                metrics = _run_eval(
+            report = {}
+            if "when2call" in suites:
+                report["when2call"] = _run_eval(
                     "eval_when2call.py", seed, limit, Path(VOLUME_ROOT, "evals", f"{tag}-seed{seed}.json")
                 )
-            general = _run_eval(
-                "eval_general.py", seed, general_limit, Path(VOLUME_ROOT, "evals", f"{tag}-general-seed{seed}.json")
-            )
-            reports.append({**metrics, "general": general})
+            if "intake" in suites:
+                report["intake"] = _run_eval(
+                    "eval_when2call.py",
+                    seed,
+                    0,
+                    Path(VOLUME_ROOT, "evals", f"{tag}-intake-seed{seed}.json"),
+                    ("--items", "/eval/intake_test_items.jsonl"),
+                )
+            if "general" in suites:
+                report["general"] = _run_eval(
+                    "eval_general.py",
+                    seed,
+                    general_limit,
+                    Path(VOLUME_ROOT, "evals", f"{tag}-general-seed{seed}.json"),
+                )
+            reports.append(report)
             volume.commit()
         return reports
     finally:
@@ -140,16 +161,16 @@ def evaluate(
 
 @app.function(image=image, gpu="H100", volumes={VOLUME_ROOT: volume}, secrets=secrets, timeout=3 * 3600)
 def evaluate_h100(
-    model_path: str, tag: str, seeds: list[int], limit: int, max_model_len: int, general_limit: int, general_only: bool
+    model_path: str, tag: str, seeds: list[int], limit: int, max_model_len: int, general_limit: int, suites: list[str]
 ) -> list[dict]:
-    return evaluate(model_path, tag, seeds, limit, max_model_len, general_limit, general_only)
+    return evaluate(model_path, tag, seeds, limit, max_model_len, general_limit, suites)
 
 
 @app.function(image=image, gpu="H200", volumes={VOLUME_ROOT: volume}, secrets=secrets, timeout=3 * 3600)
 def evaluate_h200(
-    model_path: str, tag: str, seeds: list[int], limit: int, max_model_len: int, general_limit: int, general_only: bool
+    model_path: str, tag: str, seeds: list[int], limit: int, max_model_len: int, general_limit: int, suites: list[str]
 ) -> list[dict]:
-    return evaluate(model_path, tag, seeds, limit, max_model_len, general_limit, general_only)
+    return evaluate(model_path, tag, seeds, limit, max_model_len, general_limit, suites)
 
 
 @app.local_entrypoint()
@@ -161,11 +182,18 @@ def main(
     max_model_len: int = 16384,
     gpu: str = "H100",
     general_limit: int = 300,
-    general_only: bool = False,
+    suites: str = "when2call,intake,general",
 ) -> None:
     runner = {"H100": evaluate_h100, "H200": evaluate_h200}[gpu]
     reports = runner.remote(
-        model_path, tag, [int(seed) for seed in seeds.split(",")], limit, max_model_len, general_limit, general_only
+        model_path,
+        tag,
+        [int(seed) for seed in seeds.split(",")],
+        limit,
+        max_model_len,
+        general_limit,
+        suites.split(","),
     )
-    for seed, metrics in zip(seeds.split(","), reports, strict=True):
-        print(f"seed {seed}: " + json.dumps({key: value for key, value in metrics.items() if key != "confusion"}))  # noqa: T201
+    for seed, report in zip(seeds.split(","), reports, strict=True):
+        for suite, metrics in report.items():
+            print(f"seed {seed} {suite}: " + json.dumps({k: v for k, v in metrics.items() if k != "confusion"}))  # noqa: T201
