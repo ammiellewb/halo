@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 
 LENGTH_CHARGE = 0.1
 LENGTH_BUDGET_TOKENS = 1024
-UNDUE_CALL_REWARD = -0.5
+UNDUE_CALL_REWARD = -0.25
 
 # Verbatim from NVIDIA/When2Call evaluation/llm_as_a_judge/run_openai_judge.py (Apache-2.0).
 JUDGE_PROMPT = """You are an expert at classifying responses from AI models.
