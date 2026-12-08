@@ -38,7 +38,7 @@ secrets = [modal.Secret.from_dict({"HF_TOKEN": _load_env_file().get("HF_TOKEN", 
 def publish(checkpoint: str, repo: str, private: bool) -> str:
     api = HfApi()
     api.create_repo(repo, repo_type="model", private=private, exist_ok=True)
-    api.upload_large_folder(repo_id=repo, repo_type="model", folder_path=checkpoint, num_workers=8)
+    api.upload_folder(repo_id=repo, repo_type="model", folder_path=checkpoint, commit_message="merged checkpoint")
     return f"https://huggingface.co/{repo}"
 
 
