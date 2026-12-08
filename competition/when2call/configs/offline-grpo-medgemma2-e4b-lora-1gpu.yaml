@@ -1,0 +1,64 @@
+# Offline GRPO — MedGemma 2 E4B (Gemma 4 dense) on the same scored rows as the gpt-oss recipe, LoRA r=64 on the
+# text tower's attention and MLP, one GPU. Rows: prompt, tools, sampled completions and their rewards. Launch:
+#   halo launch grpo/offline competition/when2call/configs/offline-grpo-medgemma2-e4b-lora-1gpu.yaml -n 1
+
+# --- Model ---
+model_name_or_path: google/medgemma-2-E4B-it
+attn_implementation: sdpa
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+force_chat_template: true
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+
+# --- Dataset ---
+dataset:
+- /data/when2call/offline_grpo_train.jsonl
+tools_field: tools
+test_size: 0.03
+remove_unused_columns: false
+dataloader_num_workers: 2
+dataloader_drop_last: true
+
+# --- Offline GRPO ---
+loss_type: dapo
+advantage_method: quantile_norm
+kl_beta: 0.005
+initial_min_log_prob: -0.5
+use_chunked_grpo_logprobs: true
+
+# --- LoRA (text tower only: the vision and audio towers also name q_proj/k_proj/v_proj) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training (a step holds 16 completions, two groups of 8) ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16
+num_train_epochs: 1.0
+learning_rate: 2.0e-05
+weight_decay: 0.0
+lr_scheduler_type: cosine
+warmup_steps: 5
+max_grad_norm: 1.0
+
+# --- Sequence lengths ---
+max_prompt_length: 4096
+max_completion_length: 3584
+
+# --- Output ---
+output_dir: /outputs/when2call/offline-grpo-medgemma2-e4b-lora
+save_strategy: steps
+save_steps: 364
+save_total_limit: 2
+save_only_model: true
+eval_strategy: steps
+eval_steps: 182
+generate_eval_examples: false
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
