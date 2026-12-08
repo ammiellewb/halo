@@ -4,6 +4,7 @@ import json
 import logging
 import random
 
+from prepare_prompts import split_of
 from settings import DATA_DIR, configure_logging
 
 logger = logging.getLogger(__name__)
@@ -33,9 +34,12 @@ def main() -> None:
                 {
                     **{k: v for k, v in spec.items() if k != "cases"},
                     "source": source,
+                    "split": "transfer" if source == "tau2" else split_of(spec["policy_id"]),
                     "review_cases": picked[:REVIEW_CASES],
                 }
             )
+    # Held-out and transfer policies first: their verdicts define the test set.
+    bundle.sort(key=lambda s: {"heldout": 0, "transfer": 1}.get(s["split"], 2))
     out = DATA_DIR / "review/specs.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(bundle))
