@@ -121,14 +121,14 @@ def main() -> None:
     for row in rows:
         scored = score_row(row)
         if scored is None:
-            dropped[row["source"]] += 1
+            dropped[row.get("source") or "anchor"] += 1
             continue
         length_only = max(scored["rewards"]) - min(scored["rewards"]) < ERROR_SPREAD
         if length_only and rng.random() >= args.length_only_share:
-            dropped[row["source"] + " (length-only)"] += 1
+            dropped[(row.get("source") or "anchor") + " (length-only)"] += 1
             continue
         kept.append(scored)
-        by_source.setdefault(row["source"], []).extend(scored["rewards"])
+        by_source.setdefault(scored["source"], []).extend(scored["rewards"])
     if args.anchors:
         anchors = [anchor_row(json.loads(line)) for line in args.anchors.read_text().splitlines()]
         anchors = [a for a in anchors if a["label"] == "gsm8k"]
