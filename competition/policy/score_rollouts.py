@@ -1,11 +1,13 @@
 """Score sampled completions for the policy tasks and write Halo offline-GRPO rows: prompt, tools, one message per
 completion and a reward per completion. Compile completions run against the prompt's hidden cases in a sandbox;
 apply completions are checked against the case's target call. Groups whose rewards all tie carry no signal and are
-dropped."""
+dropped, and groups that differ only by the length factor are thinned to a share, so the update is driven by real
+errors rather than by brevity alone."""
 
 import argparse
 import json
 import logging
+import random
 import statistics
 from collections import Counter
 from pathlib import Path
@@ -17,7 +19,8 @@ from spec import PolicySpec
 
 logger = logging.getLogger(__name__)
 
-ROW_KEYS = ("id", "source", "policy_id", "label", "prompt", "tools", "completions", "rewards", "reward_details")
+ERROR_SPREAD = 0.2
+LENGTH_ONLY_SHARE = 0.33
 
 
 def reward_of(row: dict, message: dict, finish_reason: str, tokens: int) -> tuple[float, dict]:
@@ -60,8 +63,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rollouts", type=Path, default=DATA_DIR / "rollouts_train.jsonl")
     parser.add_argument("--output", type=Path, default=DATA_DIR / "offline_grpo_train.jsonl")
+    parser.add_argument("--length_only_share", type=float, default=LENGTH_ONLY_SHARE)
+    parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
     configure_logging()
+    rng = random.Random(args.seed)
     rows = [json.loads(line) for line in args.rollouts.read_text().splitlines()]
     kept, dropped = [], Counter()
     by_source = {}
@@ -70,6 +76,10 @@ def main() -> None:
         if scored is None:
             dropped[row["source"]] += 1
             continue
+        length_only = max(scored["rewards"]) - min(scored["rewards"]) < ERROR_SPREAD
+        if length_only and rng.random() >= args.length_only_share:
+            dropped[row["source"] + " (length-only)"] += 1
+            continue
         kept.append(scored)
         by_source.setdefault(row["source"], []).extend(scored["rewards"])
     with open(args.output, "w") as f:
@@ -77,10 +87,11 @@ def main() -> None:
             f.write(json.dumps(row) + "\n")
     for source, rewards in by_source.items():
         logger.info(
-            "%s: %d groups kept, %d dropped (tied or short), mean reward %.3f, share positive %.2f",
+            "%s: %d groups kept, %d dropped (tied or short), %d dropped (length-only), mean reward %.3f, share positive %.2f",
             source,
             sum(r["source"] == source for r in kept),
             dropped[source],
+            dropped[source + " (length-only)"],
             statistics.mean(rewards),
             sum(r > 0 for r in rewards) / len(rewards),
         )
