@@ -23,7 +23,7 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: "ft-gpt-oss"
+track: "ft-gemma"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
@@ -31,10 +31,10 @@ track: "ft-gpt-oss"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "gpt-oss-20b learns when not to call a tool: offline GRPO on When2Call decisions"
+title: "MedGemma 2 E4B learns to finish the job: compiling and applying Medicare coverage policies"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Offline GRPO with LoRA on gpt-oss-20b, on 2,651 groups of 8 sampled completions: 1,352 When2Call prompts, 881 synthetic healthcare intake cases from the project's own generator, and 500 GSM8K anchors. A tool call is rewarded by rule against the target call and refused when it passes a value the message never stated; a text reply is classified with When2Call's judge prompt; a correct move is scaled by length, a wrong text reply earns 0 and an undue call -0.25. On When2Call's 3,652-item test set macro-F1 rises from 0.558 to 0.651 (means of three greedy runs) and undue tool calls fall from 0.236 to 0.160; on the 290-item intake test set macro-F1 rises from 0.633 to 0.965; GSM8K is 0.943 against 0.940."
+description: "Rejection-sampling SFT then DPO with LoRA on google/medgemma-2-E4B-it, on its own replies to 2,690 prompts built from 538 real Medicare coverage determinations: compile a policy into an executable checker, or decide a request against it and ask for the one fact the record lacks. Rewards are rule-based (a sandbox runs the checker on hidden cases; a tool call is matched to the expected move). On 95 held-out policies at the model card's sampling temperature, three repeats per side: checkers that run rise from 29% to 52% and their accuracy from 0.26 to 0.42; apply accuracy from 0.747 to 0.782 in 27% fewer tokens; replies that run out of tokens fall from 12.6% to 6.9%; GSM8K rises from 0.863 to 0.899. Offline GRPO on the same rollouts matched this at an early checkpoint and then collapsed, reported beside it."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -54,11 +54,11 @@ base_commit: "71fadc48426797d70e9f69a90944587dd86d839a"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "bash competition/when2call/jobs/train.sh"       # ONE command that reproduces your result
-  config: "competition/when2call/configs/offline-grpo-gptoss-20b-when2call-lora-1gpu.yaml"        # path of the configuration it uses, if any
+  command: "bash competition/policy/jobs/train.sh"       # ONE command that reproduces your result
+  config: "competition/policy/configs/sft-medgemma2-e4b-policy-lora-1gpu.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: 80     # how long the command takes on that hardware
+  hardware: "B200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 55     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,35 +68,28 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: "macro-F1 over the three When2Call decisions (tool call, ask for the missing argument, cannot answer) on the full test set"        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: "F1"
-  baseline: 0.558    # headline number WITHOUT your change (base commit, or the base model)
-  value: 0.651       # the same WITH it
+  metric: "apply-task accuracy over approve, deny and needs-information (with the exact field named) on the 95 held-out policies"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "accuracy"
+  baseline: 0.747    # headline number WITHOUT your change (base commit, or the base model)
+  value: 0.782       # the same WITH it
   repeats: 3     # how many times you measured each side. At least 3.
   seed: 0
-  conditions: "Mean of three greedy runs per side (seeds 0, 1, 2; base 0.561, 0.555, 0.557; tuned 0.653, 0.650, 0.650) on nvidia/When2Call's test split (mcq file, 3,652 items), one user turn with the item's tools, greedy decoding, reasoning effort medium, 3,072 output tokens at most, served by vllm 0.32.0 from Halo's image on one H100 with the gpt-oss text tool parser and reasoning parser and the harmony chat template; a tool call is read from the response, a text reply is classified by openai/gpt-oss-120b with When2Call's judge prompt, and a reply with neither text nor call counts as wrong; the tuned side is checkpoint-1326 of run v6a (rows offline_grpo_train_v6.jsonl on the dataset repo, kl_beta 0.005)"
+  conditions: "Mean of three sampled runs per side (temperature 1.0, the sampling the model card recommends; base 0.748, 0.743, 0.750; tuned 0.781, 0.787, 0.779 on the 760 held-out apply items) served by vllm 0.32.0 from Halo's image on one H100 with the gemma4 tool-call and reasoning parsers and jinja-templates/gemma4/gemma4-reasoning-effort.jinja, 6,000 output tokens at most; a reply with no tool call, a wrong tool or a wrong argument counts as wrong; the tuned side is the merged DPO2 checkpoint (RFT1 then DPO, rows medgemma_sft_train_v1.jsonl and medgemma_dpo_train_v1.jsonl on the dataset repo)"
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
   points:        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
-    - {label: "When2Call macro-F1 (mean of 3 runs)", baseline: 0.558, value: 0.651}
-    - {label: "When2Call accuracy", baseline: 0.572, value: 0.639}
-    - {label: "When2Call: correct on tool-call items", baseline: 0.91, value: 0.87}
-    - {label: "When2Call: correct on missing-argument items (asks)", baseline: 0.66, value: 0.74}
-    - {label: "When2Call: correct on unanswerable items (declines)", baseline: 0.17, value: 0.32}
-    - {label: "When2Call: made-up direct answers on unanswerable items (lower is better)", baseline: 0.25, value: 0.15}
-    - {label: "When2Call: tool call where none was due (lower is better, mean of 3 runs)", baseline: 0.236, value: 0.160}
-    - {label: "When2Call: replies with neither text nor call (lower is better)", baseline: 0.037, value: 0.057}
-    - {label: "When2Call: mean output tokens (lower is better)", baseline: 362, value: 330}
-    - {label: "intake test macro-F1 (290 generated items)", baseline: 0.633, value: 0.965}
-    - {label: "intake test: tool call where none was due (lower is better)", baseline: 0.264, value: 0.031}
-    - {label: "intake test: mean output tokens (lower is better)", baseline: 219, value: 103}
-    - {label: "GSM8K accuracy, 300 items (general check)", baseline: 0.940, value: 0.943}
-
-# ------------------------------------------------------------------------------------------------------------
-# 4. Optimization tracks                                                                         (opt-* only)
-# ------------------------------------------------------------------------------------------------------------
+    - {label: "apply accuracy, held-out (mean of 3 sampled runs)", baseline: 0.747, value: 0.782}
+    - {label: "apply macro-F1, held-out", baseline: 0.812, value: 0.829}
+    - {label: "apply: determination recorded on a case missing a needed fact (lower is better)", baseline: 0.31, value: 0.29}
+    - {label: "apply: mean output tokens (lower is better)", baseline: 2337, value: 1694}
+    - {label: "compile: checkers that run, held-out (95 policies x 3 runs)", baseline: 0.29, value: 0.52}
+    - {label: "compile: hidden-case accuracy", baseline: 0.261, value: 0.422}
+    - {label: "compile: mean output tokens (lower is better)", baseline: 5534, value: 4910}
+    - {label: "replies that ran out of tokens (lower is better)", baseline: 0.126, value: 0.069}
+    - {label: "transfer set (8 tau2 policies): apply accuracy", baseline: 0.714, value: 0.76}
+    - {label: "GSM8K accuracy, 300 test items, temperature 1 (general check)", baseline: 0.863, value: 0.899}
 optimization:
   # One of: data-processing | tokenization | sft-step-time | async-rl | weight-sync | other
   # A reference row gives it (README, "Measuring an optimization").
@@ -105,7 +98,7 @@ optimization:
   category: ""
   # We recommend FineWeb to test on. Name the dataset and subset you measured on, and if it is not FineWeb,
   # explain why in `dataset_reason`.
-  dataset: ""
+  dataset: "https://huggingface.co/datasets/ammiellewb/medicare-policy-compilation"
   subset: ""
   dataset_reason: ""
   post: ""          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
@@ -115,15 +108,15 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: "https://huggingface.co/ammiellewb/gpt-oss-20b-tool-decisions"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "https://huggingface.co/ammiellewb/medgemma-2-e4b-policy-compilation"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: "competition/when2call/configs/offline-grpo-gptoss-20b-when2call-lora-1gpu.yaml"            # path of the Halo config you trained with
+  recipe: "competition/policy/configs/sft-medgemma2-e4b-policy-lora-1gpu.yaml, then competition/policy/configs/dpo-medgemma2-e4b-policy-lora-1gpu.yaml"            # path of the Halo config you trained with
   command: "bash competition/when2call/jobs/train.sh"           # the training command you ran. Its seed goes in result.seed.
   dataset: "https://huggingface.co/datasets/ammiellewb/when2call-gptoss-rollouts"           # where your FULL training dataset is, on HuggingFace
-  dataset_code: "competition/when2call/prepare_prompts.py, prepare_intake_prompts.py, prepare_anchor_prompts.py, generate_rollouts.py, score_rollouts.py"      # path of the code that generated it
-  generated_with: ["HuggingFace inference router (CoreWeave) and OpenRouter: openai/gpt-oss-20b (rollouts)", "OpenRouter: openai/gpt-oss-120b (intake case writer and text-reply judge)"]    # models that generated the data, each as "<service>: <model>"
-  eval_command: "VLLM_SERVER_URL=http://localhost:8000/v1 bash competition/when2call/jobs/eval.sh <served model name> <seed>"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: "https://huggingface.co/datasets/nvidia/When2Call (test, when2call_test_mcq.jsonl), downloaded by the eval; intake_test_items.jsonl on https://huggingface.co/datasets/ammiellewb/when2call-gptoss-rollouts; GSM8K test slice for the general check"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  dataset_code: "competition/policy/sources.py, extract_specs.py, spec.py, tasks.py, prepare_prompts.py, score.py, score_rollouts.py, prepare_sft.py, prepare_dpo.py; sampling through competition/when2call/generate_rollouts.py"      # path of the code that generated it
+  generated_with: ["OpenRouter: openai/gpt-oss-120b (spec extraction and the agreement gate)", "Modal, vLLM from Halo's image: google/medgemma-2-E4B-it (its own rollouts)"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "VLLM_SERVER_URL=http://localhost:8000/v1 bash competition/policy/jobs/eval.sh <served model name> <seed>"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "competition/policy/data prompts_heldout.jsonl, prompts_transfer.jsonl and prompts_gsm8k_test.jsonl, also on https://huggingface.co/datasets/ammiellewb/medicare-policy-compilation (the eval reads the local copies)"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -162,17 +155,17 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: ["nvidia/When2Call dataset, judge prompt and evaluation design (Ross, Mahabaleshwarkar, Suhara, NAACL 2025; CC-BY-4.0 data, Apache-2.0 code)", "Salesforce/xlam-function-calling-60k, the source of When2Call's training prompts", "BFCL v2 live, the source of When2Call's test prompts"]       # anyone else's published work you reused. You only get credit for what you add on top.
+builds_on: ["CMS Medicare Coverage Database (NCD and LCD exports, public domain)", "sierra-research/tau2-bench policy documents (MIT) as the transfer set", "openai/gsm8k (MIT) as anchors and the general check", "VeriGuard (Miculicich et al., 2025) for the framing of policy text as a compiled checker"]       # anyone else's published work you reused. You only get credit for what you add on top.
 writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: ["competition/when2call/results"]       # paths with logs, traces or profiles
+artifacts: ["competition/policy/results"]       # paths with logs, traces or profiles
 agents: [{name: "Claude Code", model: "claude-fable-5-1"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "The checkpoint repository holds the merged bf16 model (base unsloth/gpt-oss-20b-BF16 with the LoRA folded in), which vLLM serves directly; the adapter alone is at https://huggingface.co/ammiellewb/gpt-oss-20b-tool-decisions-lora. Every eval report with per-item verdicts is under competition/when2call/results, and rescore_report.py recomputes a report's metrics. Earlier runs v1 to v5 and v7 are reported there too; v2 and v3 collapsed on GSM8K and are not candidates."           # free form: anything else the judges should know
-limitations: "Three greedy runs per side on When2Call (spread under 0.01 F1), one on the intake set and GSM8K. The tuned model reasons longer on When2Call's unanswerable items, so 5.7% of its replies end at the 3,072-token cap with no text, against 3.7% for the base; those count as wrong. On items where the call is right it calls 87% of the time against the base's 91%. The intake test set comes from the same generator as the intake training cases, with a different seed; the judges' fresh items should come from the generator too."     # free form: where it does not help, what it costs, what you did not test
+notes: "The checkpoint is the merged bf16 model (base google/medgemma-2-E4B-it with the DPO2 LoRA folded in), served by vLLM directly; it carries the HAI-DEF terms. Every eval report with per-item verdicts is under competition/policy/results, with summaries over repeats; results_table.py prints the comparison. The GRPO runs (v1, v2 at steps 300 and 621) and the other SFT and DPO runs are reported there too. The same prompts were also run through gpt-oss-20b: its base is already strong (apply 0.82) and three GRPO runs on it regressed, so that branch keeps its When2Call entry."           # free form: anything else the judges should know
+limitations: "Three sampled runs per side on the held-out set; the transfer set is 8 policies. The behavior that moved least is recording a determination when a fact is missing (29% of those cases against 31%). About half of the compile attempts still run past 6,000 tokens. The held-out cases come from the same generator as the training cases, on other policies; the judges can run the generator on policies of their choice or paste any policy in. MedGemma's HAI-DEF terms prohibit automated decisions in healthcare: the model is built and framed as decision support reviewed by a human."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {model: "openai/gpt-oss-20b"}  # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {model: "google/medgemma-2-E4B-it"}  # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}

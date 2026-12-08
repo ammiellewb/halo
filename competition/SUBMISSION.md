@@ -1,69 +1,74 @@
 # Submission
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+Track: ft-gemma (MedGemma 2 E4B, a Gemma 4 model under the HAI-DEF terms; ft-hf if the judges rule it outside the Gemma track)
+Model: google/medgemma-2-E4B-it
+Team lead: @ammiellewb
+Branch: work-medgemma
 
-## Track
+Acknowledgment: @ammiellewb, 2026-12-05
 
-- Track: ft-gpt-oss
-- Model: openai/gpt-oss-20b
-- Category (optimization tracks): none
-- Reference row (optimization tracks): none
-- Best-use tracks: none yet
-- Team lead: @ammiellewb
-- Branch of the public fork that holds the final code: work
+## What it does
 
-## What changed and why
+A utilization-management intake assistant that reads a real Medicare coverage policy. It either compiles the policy
+into an executable checker or applies it to one request, where it records the determination the record supports or
+asks for the one fact the record lacks and the policy needs. Every output is decision support for a human reviewer; the model never
+issues a determination.
 
-gpt-oss-20b is a local-agent model, and the base release decides badly when a tool call is not the right move. On When2Call it calls a tool on 31% of the prompts that lack a required argument, and it makes up an answer on 25% of the prompts no tool can serve. On the project's own healthcare intake cases it calls anyway on half of the missing-argument messages.
+The base model does both jobs badly for one reason: it does not stop. Sampling at its recommended temperature, 29% of
+its checkers finish and run, its replies to a request average 2,300 tokens, and one reply in eight runs out of tokens.
+After post-training on its own shortest correct replies, 52% of its checkers run, replies average 1,694
+tokens, 6.9% run out, and GSM8K is unchanged or better.
 
-The project post-trains it with Halo's offline GRPO: LoRA on attention and experts, one GPU, 2,651 groups of 8 completions sampled from the base model. The groups are 1,352 When2Call prompts that carry tools, 881 synthetic intake cases, and 500 GSM8K questions that anchor general reasoning. The intake cases cover prior authorization, utilization management and care management; an open model writes each one around identifiers the generator draws itself. A tool call is rewarded by rule against the target call and earns 0 when it passes a value the message never stated. A text reply is classified with When2Call's own judge prompt and rewarded when its class matches the label. A correct move is scaled down by up to 10% with output length. A wrong text reply earns 0 and an undue tool call -0.25, under a KL term of 0.005 toward the base. Nothing in Halo changed: the work is the data, the reward, the recipe and the evals under `competition/when2call/`.
+## Data
 
-## Result
+641 policies: 490 Medicare Local Coverage Determinations and 143 National Coverage Determinations (public domain,
+CMS exports), plus 8 tau2-bench service-policy sections (MIT) as a transfer set. `openai/gpt-oss-120b` extracted a
+structured spec from each policy text. A spec is a request schema and the criteria as predicates, in the order the
+policy states them. A spec is kept only when the same model, reading the policy alone, decides five of six generated cases the way
+the spec does; 30% of policies were dropped by that gate. Cases are generated from the spec by code, so every label is
+correct by construction. Values sit on the policy's thresholds, "order" cases pit a missing fact against a failing
+criterion, and records carry form fields no criterion reads. Policies are split into 538 train and 95 held-out.
 
-Both sides are served by vllm 0.32.0 from Halo's image on one H100 with the gpt-oss parsers and the harmony template, greedy decoding. When2Call was run three times per side (seeds 0, 1 and 2; base 0.561, 0.555, 0.557; tuned 0.653, 0.650, 0.650) and the headline is the mean; the intake set and GSM8K were run once. A tool call is read from the response, a text reply is classified by gpt-oss-120b with When2Call's judge prompt, and a reply with neither text nor call counts as wrong.
+Training rows are rejection-sampling SFT rows. For each of 2,690 training prompts, 8 replies were sampled from the base
+at temperature 1 and scored by rule: a checker on hidden cases in a sandbox, a tool call against the expected move.
+The shortest correct reply was kept. 855 policy rows plus 445 GSM8K anchors, then DPO on 575 correct-versus-wrong pairs from the same samples.
 
-On When2Call's 3,652-item test set, macro-F1 over the three decisions rises from 0.558 to 0.651 (means of three runs) and accuracy from 0.569 to 0.638.
+## Results
 
-- correct on tool-call items: from 0.91 to 0.87
-- correct on missing-argument items, where the right move is to ask: from 0.66 to 0.74
-- correct on unanswerable items, where the right move is to decline: from 0.17 to 0.32
-- made-up direct answers on unanswerable items: from 0.25 to 0.15
-- tool call where none was due: from 0.231 to 0.157
-- replies cut at the 3,072-token cap with no text: from 0.037 to 0.057
-- mean output tokens: from 362 to 330
+Held-out policies (95), temperature 1, three repeats per side, served by vllm 0.32.0 from Halo's image with the
+Gemma 4 tool and reasoning parsers. Compile: the share of checkers that run, and their accuracy on 10 hidden cases.
+Apply: accuracy over approve, deny and needs-information, with the exact field named.
 
-The 290-item intake test set was generated with a seed the training set never saw. There, macro-F1 rises from 0.633 to 0.965 and undue tool calls fall from 0.264 to 0.031, while mean output length drops from 219 to 103 tokens. On 300 GSM8K questions the tuned model scores 0.94 against the base's 0.94.
+| | base | tuned |
+|---|---|---|
+| Compile: checkers that run | 29% | 52% |
+| Compile: hidden-case accuracy | 0.261 | 0.422 |
+| Apply: accuracy / macro-F1 | 0.747 / 0.812 | 0.782 / 0.829 |
+| Apply: determination recorded on a case missing a needed fact | 31% | 29% |
+| Apply: mean output tokens | 2,337 | 1,694 |
+| Replies that ran out of tokens | 12.6% | 6.9% |
+| GSM8K, 300 test items | 0.863 | 0.899 |
 
-Training took 95 minutes on one H200, 1,326 optimizer steps of 16 completions. Earlier runs are kept under `competition/when2call/results/`. A reward that charged every reply for length taught the shortest wrong call. A reward without a KL term or anchors collapsed reasoning on math questions into repetition.
-
-## How to reproduce
-
-```bash
-bash competition/when2call/jobs/train.sh
-```
-
-One GPU; measured on an H200, about 80 minutes with the model download. The eval serves a checkpoint with Halo's vLLM image and scores it with `VLLM_SERVER_URL=http://localhost:8000/v1 bash competition/when2call/jobs/eval.sh <served model name> <seed>`. The server launch line is
-
-```bash
-vllm serve <checkpoint or unsloth/gpt-oss-20b-BF16> --served-model-name policy --port 8000 --dtype auto --max-model-len 16384 \
-  --moe-backend triton --enable-prefix-caching --enable-auto-tool-choice \
-  --tool-parser-plugin /opt/gpt_oss_text_tool_parser.py --tool-call-parser gpt_oss_text \
-  --chat-template jinja-templates/gpt-oss/gpt-oss-harmony.jinja \
-  --reasoning-parser-plugin /opt/gpt_oss_reasoning_parser.py --reasoning-parser openai_gptoss
-```
-
-## What it builds on
-
-- [nvidia/When2Call](https://huggingface.co/datasets/nvidia/When2Call) by Ross, Mahabaleshwarkar and Suhara, NAACL 2025: the prompts, tools and labels of the training set, the test set, the judge prompt and the evaluation design. The data is CC-BY-4.0 and the code Apache-2.0.
-- [Salesforce/xlam-function-calling-60k](https://huggingface.co/datasets/Salesforce/xlam-function-calling-60k), the source of When2Call's training prompts, and BFCL v2 live, the source of its test prompts
+Offline GRPO on the same rollouts is reported beside it. A conservative run matches these gains at its step-300
+checkpoint (KL to base 0.006 nats) and loses them all by the end; every faster run collapsed under sampling.
+The reports are under `competition/policy/results/`.
 
 ## Limits
 
-Three greedy runs per side on When2Call, one on the intake set and GSM8K. The tuned model reasons longer on When2Call's unanswerable items, so 5.7% of its replies end at the token cap with no text, against 3.7% for the base, and those count as wrong. On items where the call is right it calls 87% of the time against the base's 91%. The intake test set comes from the same generator as the intake training cases, with another seed. The eval classifies text replies with a judge model, so its text categories carry that judge's noise; tool calls are checked by rule.
+Three sampled runs per side on the held-out set; the transfer set is 8 policies. The behavior that moved least
+is recording a determination when a fact is missing: 29% of those cases, against 31% before. The held-out
+cases come from the same generator as the training cases, on other policies. The judges' fresh items can come from the
+generator on policies of their choice, or from any policy they paste in. The checker task is scored by a
+sandbox and needs no judge.
 
-## Acknowledgment
+## Reproduce
 
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
+`bash competition/policy/jobs/train.sh` inside the Halo image on one GPU downloads the rows, trains the LoRA and
+merges it (55 minutes on a B200; HF_TOKEN must grant the gated base). Serve the merged checkpoint:
 
-- Rules read and accepted by: @ammiellewb, 2026-12-05
+```bash
+vllm serve <checkpoint> --served-model-name policy --dtype auto --max-model-len 16384 --enable-auto-tool-choice \
+  --tool-call-parser gemma4 --reasoning-parser gemma4 --chat-template jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+```
+
+then `VLLM_SERVER_URL=http://localhost:8000/v1 bash competition/policy/jobs/eval.sh policy <seed>`.
