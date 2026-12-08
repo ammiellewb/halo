@@ -1,0 +1,57 @@
+# DPO — a rejection-sampling MedGemma 2 E4B checkpoint refined on its own correct-versus-wrong reply pairs, LoRA r=64
+# on the text tower's attention and MLP, one GPU. Rows come from competition/policy/prepare_dpo.py. Launch:
+#   halo launch dpo competition/policy/configs/dpo-medgemma2-e4b-policy-lora-1gpu.yaml -n 1
+
+# --- Model (the merged rejection-sampling checkpoint; override --model_name_or_path for another) ---
+model_name_or_path: /mnt/halo/checkpoints/when2call/policy-medgemma-rft2/merged
+attn_implementation: sdpa
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+force_chat_template: true
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+
+# --- Dataset ---
+dataset:
+- /data/when2call/offline_grpo_train.jsonl
+tools_field: tools
+test_size: 0.03
+remove_unused_columns: false
+dataloader_num_workers: 2
+
+# --- DPO ---
+beta: 0.1
+loss_type: sigmoid
+max_length: 7168
+generation_max_prompt_length: 3072
+
+# --- LoRA (text tower only) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16
+num_train_epochs: 1.0
+learning_rate: 2.0e-06
+lr_scheduler_type: cosine
+warmup_steps: 10
+max_grad_norm: 1.0
+
+# --- Output ---
+output_dir: /outputs/policy/dpo-medgemma2-e4b-lora
+save_strategy: steps
+save_steps: 100
+save_total_limit: 4
+save_only_model: true
+eval_strategy: steps
+eval_steps: 100
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
