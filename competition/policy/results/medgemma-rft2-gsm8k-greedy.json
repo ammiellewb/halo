@@ -1,0 +1,10 @@
+{
+ "tag": "medgemma-rft2-gsm8k-greedy",
+ "rollouts": "data/evals/medgemma-rft2-greedy/eval_rollouts.jsonl",
+ "metrics": {
+  "n": 300,
+  "gsm8k_accuracy": 0.8733,
+  "truncated_rate": 0.0367,
+  "mean_completion_tokens": 830.1
+ }
+}
