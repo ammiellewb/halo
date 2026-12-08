@@ -115,7 +115,7 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: "https://huggingface.co/ammiellewb/gpt-oss-20b-tool-decisions-lora"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "https://huggingface.co/ammiellewb/gpt-oss-20b-tool-decisions"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
   recipe: "competition/when2call/configs/offline-grpo-gptoss-20b-when2call-lora-1gpu.yaml"            # path of the Halo config you trained with
   command: "bash competition/when2call/jobs/train.sh"           # the training command you ran. Its seed goes in result.seed.
@@ -170,7 +170,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # a "Platforms used" section.
 artifacts: ["competition/when2call/results"]       # paths with logs, traces or profiles
 agents: [{name: "Claude Code", model: "claude-fable-5-1"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
+notes: "The checkpoint repository holds the merged bf16 model (base unsloth/gpt-oss-20b-BF16 with the LoRA folded in), which vLLM serves directly; the adapter alone is at https://huggingface.co/ammiellewb/gpt-oss-20b-tool-decisions-lora. Every eval report with per-item verdicts is under competition/when2call/results, and rescore_report.py recomputes a report's metrics. Earlier runs v1 to v5 and v7 are reported there too; v2 and v3 collapsed on GSM8K and are not candidates."           # free form: anything else the judges should know
 limitations: "Three greedy runs per side on When2Call (spread under 0.01 F1), one on the intake set and GSM8K. The tuned model reasons longer on When2Call's unanswerable items, so 5.7% of its replies end at the 3,072-token cap with no text, against 3.7% for the base; those count as wrong. On items where the call is right it calls 87% of the time against the base's 91%. The intake test set comes from the same generator as the intake training cases, with a different seed; the judges' fresh items should come from the generator too."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
