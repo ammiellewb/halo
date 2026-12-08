@@ -62,8 +62,8 @@ warmup_steps: 5
 max_grad_norm: 1.0
 
 # --- Sequence lengths ---
-max_prompt_length: 4096
-max_completion_length: 6144
+max_prompt_length: 3072
+max_completion_length: 3072
 
 # --- Output ---
 output_dir: /outputs/policy/offline-grpo-gptoss-20b-lora

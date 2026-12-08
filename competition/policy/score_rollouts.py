@@ -21,6 +21,10 @@ logger = logging.getLogger(__name__)
 
 ERROR_SPREAD = 0.2
 LENGTH_ONLY_SHARE = 0.33
+# The recipe's sequence budget: a prompt or completion past it is left out rather than truncated mid-thought.
+MAX_PROMPT_TOKENS = 3000
+MAX_COMPLETION_TOKENS = 3000
+MIN_GROUP = 4
 
 
 def reward_of(row: dict, message: dict, finish_reason: str, tokens: int) -> tuple[float, dict]:
@@ -35,12 +39,19 @@ def reward_of(row: dict, message: dict, finish_reason: str, tokens: int) -> tupl
 
 
 def score_row(row: dict) -> dict | None:
-    completions = row["completions"]
-    if len(completions) < 2:
+    usage = row.get("usage") or [{}] * len(row["completions"])
+    if usage and usage[0] and usage[0].get("prompt_tokens", 0) > MAX_PROMPT_TOKENS:
         return None
-    usage = row.get("usage") or [{}] * len(completions)
+    kept = [
+        (message, finish, use)
+        for message, finish, use in zip(row["completions"], row["finish_reasons"], usage, strict=True)
+        if (use or {}).get("completion_tokens", 0) <= MAX_COMPLETION_TOKENS
+    ]
+    if len(kept) < MIN_GROUP:
+        return None
+    completions = [message for message, _, _ in kept]
     rewards, details = [], []
-    for message, finish, use in zip(completions, row["finish_reasons"], usage, strict=True):
+    for message, finish, use in kept:
         reward, detail = reward_of(row, message, finish, (use or {}).get("completion_tokens", 0))
         rewards.append(reward)
         details.append(detail)
