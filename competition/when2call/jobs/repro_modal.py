@@ -38,6 +38,11 @@ image = (
         remote_path="/workspace/competition/when2call",
         ignore=["data", "results", "__pycache__", "*.log"],
     )
+    .add_local_dir(
+        REPO_ROOT / "competition/policy",
+        remote_path="/workspace/competition/policy",
+        ignore=["data", "results", "__pycache__", "*.log"],
+    )
 )
 
 

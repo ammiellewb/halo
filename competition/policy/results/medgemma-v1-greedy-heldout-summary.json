@@ -1,0 +1,50 @@
+{
+ "compile_case_accuracy": {
+  "mean": 0.0,
+  "min": 0.0,
+  "max": 0.0,
+  "n": 1
+ },
+ "compile_runnable_rate": {
+  "mean": 0,
+  "min": 0,
+  "max": 0,
+  "n": 1
+ },
+ "compile_mean_tokens": {
+  "mean": 6000,
+  "min": 6000,
+  "max": 6000,
+  "n": 1
+ },
+ "apply_accuracy": {
+  "mean": 0.1395,
+  "min": 0.1395,
+  "max": 0.1395,
+  "n": 1
+ },
+ "apply_macro_f1": {
+  "mean": 0.2628,
+  "min": 0.2628,
+  "max": 0.2628,
+  "n": 1
+ },
+ "apply_undue_determination_rate": {
+  "mean": 0.0076,
+  "min": 0.0076,
+  "max": 0.0076,
+  "n": 1
+ },
+ "apply_mean_tokens": {
+  "mean": 5216.8,
+  "min": 5216.8,
+  "max": 5216.8,
+  "n": 1
+ },
+ "truncated_rate": {
+  "mean": 0.869,
+  "min": 0.869,
+  "max": 0.869,
+  "n": 1
+ }
+}
