@@ -1,15 +1,19 @@
 """Bundle the extracted specs into data/review/specs.json for the review page, cases included, newest sources first."""
 
 import json
+import logging
 import random
 
-from settings import DATA_DIR
+from settings import DATA_DIR, configure_logging
+
+logger = logging.getLogger(__name__)
 
 SOURCES = ("cms_lcd", "cms_ncd", "tau2")
 REVIEW_CASES = 3
 
 
 def main() -> None:
+    configure_logging()
     rng = random.Random(0)
     bundle = []
     for source in SOURCES:
@@ -35,7 +39,7 @@ def main() -> None:
     out = DATA_DIR / "review/specs.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(bundle))
-    print(len(bundle), "specs ->", out, f"{out.stat().st_size / 1e6:.1f} MB")
+    logger.info("%d specs -> %s (%.1f MB)", len(bundle), out, out.stat().st_size / 1e6)
 
 
 if __name__ == "__main__":

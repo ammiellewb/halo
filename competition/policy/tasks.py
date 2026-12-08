@@ -56,6 +56,20 @@ APPLY_TOOLS = [
         },
     },
 ]
+# Request-form facts no coverage criterion reads; a record carries a few so the reader must find what matters.
+DISTRACTORS = (
+    ("member_id", lambda rng: f"{rng.choice('HMWK')}{rng.randint(10**8, 10**9 - 1)}"),
+    ("date_of_birth", lambda rng: f"{rng.randint(1935, 2005)}-{rng.randint(1, 12):02d}-{rng.randint(1, 28):02d}"),
+    ("requesting_provider_npi", lambda rng: str(rng.randint(10**9, 10**10 - 1))),
+    ("date_of_service", lambda rng: f"2026-{rng.randint(1, 12):02d}-{rng.randint(1, 28):02d}"),
+    (
+        "place_of_service",
+        lambda rng: rng.choice(["office", "outpatient hospital", "ambulatory surgical center", "home"]),
+    ),
+    ("plan_type", lambda rng: rng.choice(["Medicare Advantage HMO", "Medicare Advantage PPO", "Original Medicare"])),
+    ("review_type", lambda rng: rng.choice(["standard", "expedited"])),
+    ("contact_phone", lambda rng: f"{rng.randint(200, 989)}-{rng.randint(200, 999)}-{rng.randint(1000, 9999)}"),
+)
 STAFF_ROLES = (
     "referral coordinator",
     "surgical scheduler",
@@ -70,7 +84,7 @@ def describe_field(f: Field) -> str:
     """One schema line: the field name as the checker reads it, its type, enum values, unit and description."""
     kind = f.type
     if f.type == "enum":
-        kind = "enum: " + " | ".join(f.enum_values)
+        kind = "enum: " + " | ".join(str(v) for v in f.enum_values)
     if f.unit:
         kind += f", in {f.unit}"
     return f"- `{f.name}` ({kind}): {f.description}"
@@ -107,8 +121,26 @@ def format_value(f: Field, value) -> str:
     return str(value)
 
 
+def with_distractors(spec: PolicySpec, values: dict, rng: random.Random, count: int | None = None) -> dict:
+    """The case's values plus two to four request-form facts outside the schema, in a shuffled order."""
+    taken = set(values) | {f.name for f in spec.fields}
+    pool = [(name, draw) for name, draw in DISTRACTORS if name not in taken]
+    picked = rng.sample(pool, min(len(pool), count if count is not None else rng.randint(2, 4)))
+    items = list(values.items()) + [(name, draw(rng)) for name, draw in picked]
+    rng.shuffle(items)
+    return dict(items)
+
+
 def _present(spec: PolicySpec, case: Case) -> list[tuple[Field, str]]:
-    return [(f, format_value(f, case.values[f.name])) for f in spec.fields if f.name in case.values]
+    """Every provided fact in the case's key order: schema fields formatted by type, distractors as they are."""
+    fields = spec.field_by_name
+    out = []
+    for name, value in case.values.items():
+        if name in fields:
+            out.append((fields[name], format_value(fields[name], value)))
+        else:
+            out.append((Field(name, "string", name.replace("_", " ")), str(value)))
+    return out
 
 
 def _render_form(spec: PolicySpec, case: Case, rng: random.Random) -> str:
@@ -144,6 +176,7 @@ REGISTERS = (_render_form, _render_note, _render_terse)
 def render_case(spec: PolicySpec, case: Case, rng: random.Random) -> str:
     """The case's provided values as a request record in one of three registers: a labeled field list, a staffer's
     prose intake note, or a terse message. Nothing in the record points at the decision."""
+    case = Case(with_distractors(spec, case.values, rng), case.decision, case.criterion, case.missing_field, case.kind)
     return rng.choice(REGISTERS)(spec, case, rng)
 
 

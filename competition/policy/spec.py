@@ -108,6 +108,7 @@ class Case:
     decision: str
     criterion: str | None = None
     missing_field: str | None = None
+    kind: str = field(default="plain", compare=False)
 
 
 @dataclass
@@ -145,6 +146,22 @@ class PolicySpec:
     @property
     def field_by_name(self) -> dict[str, Field]:
         return {f.name: f for f in self.fields}
+
+    @property
+    def anchors(self) -> dict[str, list[float]]:
+        """The numeric constants each field is compared against, so drawn values can sit at the policy's thresholds."""
+        anchors: dict[str, list[float]] = {}
+        for criterion in self.criteria:
+            for node in ast.walk(ast.parse(criterion.predicate, mode="eval")):
+                if isinstance(node, ast.Compare):
+                    sides = [node.left, *node.comparators]
+                    names = [n.id for n in sides if isinstance(n, ast.Name)]
+                    numbers = [
+                        c.value for c in sides if isinstance(c, ast.Constant) and isinstance(c.value, (int, float))
+                    ]
+                    for name in names:
+                        anchors.setdefault(name, []).extend(numbers)
+        return anchors
 
     def evaluate(self, values: dict) -> Case:
         """Decide a case. Criteria are read in order; the first undetermined one asks for its first missing field,
@@ -280,9 +297,10 @@ def _eval(node: ast.AST, values: dict, fields: dict[str, Field]):
 
 
 def generate_cases(spec: PolicySpec, rng: random.Random, per_decision: int = 4) -> list[Case]:
-    """Draw labeled cases: `per_decision` approvals, denials spread over the criteria, and needs_info cases that each
-    omit one field a criterion reads while every earlier criterion holds. Raises SpecError when no approval is found."""
-    approvals = _draw(spec, rng, lambda c: c.decision == "approve", per_decision, attempts=400)
+    """Draw labeled cases: `per_decision` approvals, denials spread over the criteria, needs_info cases that each
+    omit one field a criterion reads while every earlier criterion holds, and `order` cases where a missing field
+    and a failing criterion compete so the stated order decides. Raises SpecError when no approval is found."""
+    approvals = _draw(spec, rng, lambda c: c.decision == "approve", per_decision, attempts=2000)
     if not approvals:
         raise SpecError("no case satisfies every criterion: the predicates may contradict each other")
     denials = []
@@ -304,14 +322,51 @@ def generate_cases(spec: PolicySpec, rng: random.Random, per_decision: int = 4) 
                 if case.decision == "needs_info" and case.missing_field == name:
                     needs_info.append(case)
     rng.shuffle(needs_info)
-    return approvals + denials[:per_decision] + needs_info[:per_decision]
+    order = _order_cases(spec, approvals, rng, per_decision)
+    return approvals + denials[:per_decision] + needs_info[:per_decision] + order
+
+
+def _order_cases(spec: PolicySpec, approvals: list[Case], rng: random.Random, count: int) -> list[Case]:
+    """From an approval, drop a field one criterion reads and make another criterion fail; the label follows the
+    decision order: needs_info when the missing field comes first, deny when the failing criterion does."""
+    cases = []
+    seen = set()
+    if len(spec.criteria) < 2:
+        return cases
+    for _ in range(count * 40):
+        base = rng.choice(approvals)
+        first, second = rng.sample(spec.criteria, 2)
+        missing = rng.choice(sorted(spec._referenced[first.id]))
+        values = dict(base.values)
+        for name in spec._referenced[second.id] - {missing}:
+            values[name] = draw_value(spec.field_by_name[name], rng, spec.anchors.get(name, ()))
+        del values[missing]
+        case = spec.evaluate(values)
+        key = tuple(sorted((k, str(v)) for k, v in values.items()))
+        competing = (
+            case.decision == "needs_info" and case.missing_field == missing and _fails(spec, second, values)
+        ) or (case.decision == "deny" and case.criterion == second.id)
+        if competing and key not in seen:
+            seen.add(key)
+            cases.append(Case(values, case.decision, case.criterion, case.missing_field, kind="order"))
+            if len(cases) == count:
+                break
+    return cases
+
+
+def _fails(spec: PolicySpec, criterion: Criterion, values: dict) -> bool:
+    try:
+        holds = evaluate_predicate(criterion.predicate, values, spec.field_by_name)
+    except Undetermined:
+        return False
+    return (not holds) if criterion.kind == "required" else holds
 
 
 def _draw(spec: PolicySpec, rng: random.Random, accept, count: int, attempts: int) -> list[Case]:
     found = []
     seen = set()
     for _ in range(attempts):
-        values = {f.name: draw_value(f, rng) for f in spec.fields}
+        values = {f.name: draw_value(f, rng, spec.anchors.get(f.name, ())) for f in spec.fields}
         case = spec.evaluate(values)
         key = tuple(sorted((k, str(v)) for k, v in values.items()))
         if accept(case) and key not in seen:
@@ -322,10 +377,21 @@ def _draw(spec: PolicySpec, rng: random.Random, accept, count: int, attempts: in
     return found
 
 
-def draw_value(f: Field, rng: random.Random):
+def draw_value(f: Field, rng: random.Random, anchors=()):
+    """A value for the field; a number lands on or just beside one of the thresholds the policy compares it to about
+    half the time, so cases probe the boundary rather than values far from it."""
     if f.type == "bool":
         return rng.random() < 0.5
     if f.type == "number":
+        if anchors and rng.random() < 0.6:
+            anchor = rng.choice(list(anchors))
+            offset = rng.choice([0, 0, 0.5, 1, 2, -0.5, -1, -2])
+            value = anchor + offset
+            return int(value) if float(value).is_integer() else round(value, 1)
+        if anchors:
+            low, high = min(anchors) * 0.5, max(anchors) * 1.5 + 1
+            value = rng.uniform(low, high)
+            return round(value) if all(float(a).is_integer() for a in anchors) else round(value, 1)
         return rng.choice(
             [
                 rng.randint(*_NUMBER_RANGE),

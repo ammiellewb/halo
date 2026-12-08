@@ -127,7 +127,9 @@ def run(
         _wait_for_server(server)
         rollouts = out_dir / ("rollouts.jsonl" if mode == "rollouts" else "eval_rollouts.jsonl")
         sampling = (
-            ["--n", str(n), "--temperature", "1.0"] if mode == "rollouts" else ["--n", "1", "--temperature", "0"]
+            ["--n", str(n), "--temperature", "1.0"]
+            if mode == "rollouts"
+            else ["--n", "1", "--temperature", "0", "--min_samples", "1"]
         )
         subprocess.run(
             [

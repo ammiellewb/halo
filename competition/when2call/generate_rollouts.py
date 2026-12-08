@@ -116,7 +116,7 @@ async def run(args) -> None:
         tasks = [asyncio.create_task(sample_row(client, row, args, semaphore)) for row in todo]
         for index, task in enumerate(asyncio.as_completed(tasks), 1):
             result = await task
-            if len(result["completions"]) < 2:
+            if len(result["completions"]) < args.min_samples:
                 logger.warning(
                     "row %s kept %d samples, left for a later run", result["id"], len(result["completions"])
                 )
@@ -146,6 +146,12 @@ def main() -> None:
         default="gptoss",
         choices=("gptoss", "gemma4"),
         help="how a stored turn carries its reasoning",
+    )
+    parser.add_argument(
+        "--min_samples",
+        type=int,
+        default=2,
+        help="a prompt with fewer samples is left for a resume (1 for a greedy eval)",
     )
     parser.add_argument("--concurrency", type=int, default=32)
     parser.add_argument("--retries", type=int, default=4, help="attempts per sample before it is dropped")

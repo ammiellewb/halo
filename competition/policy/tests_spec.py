@@ -48,6 +48,11 @@ def test_decisions():
 def test_generated_labels_match_evaluation():
     cases = generate_cases(SPEC, random.Random(0))
     assert {c.decision for c in cases} == {"approve", "deny", "needs_info"}
+    order = [c for c in cases if c.kind == "order"]
+    assert order, "no order cases drawn"
+    # Threshold draws: some BMI values land exactly on 35 or 40, which the policy compares against.
+    assert any(c.values.get("bmi") in (35, 40) for c in cases)
+    assert SPEC.anchors["bmi"] == [40, 35] and SPEC.anchors["age"] == [18]
     assert {c.criterion for c in cases if c.decision == "deny"} >= {"age", "bmi", "program", "substance"}
     for case in cases:
         assert SPEC.evaluate(case.values) == case
