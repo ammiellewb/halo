@@ -124,6 +124,7 @@ def run(
     max_tokens: int,
     limit: int,
     eval_prompts: bytes | None,
+    eval_temperature: float,
 ) -> dict:
     out_dir = Path(VOLUME_ROOT, "policy", tag)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -160,7 +161,7 @@ def run(
                 family,
                 max_tokens,
                 limit,
-                ["--n", "1", "--temperature", "0", "--min_samples", "1"],
+                ["--n", "1", "--temperature", str(eval_temperature), "--min_samples", "1"],
             )
             report = out_dir / "report.json"
             subprocess.run(
@@ -188,8 +189,11 @@ def run_h100(
     max_tokens: int,
     limit: int,
     eval_prompts: bytes | None,
+    eval_temperature: float,
 ) -> dict:
-    return run(model_path, family, prompts, mode, tag, max_model_len, n, max_tokens, limit, eval_prompts)
+    return run(
+        model_path, family, prompts, mode, tag, max_model_len, n, max_tokens, limit, eval_prompts, eval_temperature
+    )
 
 
 @app.local_entrypoint()
@@ -204,6 +208,7 @@ def main(
     max_tokens: int = 6000,
     limit: int = 0,
     eval_prompts: str = "",
+    eval_temperature: float = 0.0,
 ) -> None:
     if mode not in ("rollouts", "eval", "both"):
         raise SystemExit(
@@ -220,5 +225,6 @@ def main(
         max_tokens,
         limit,
         Path(eval_prompts).read_bytes() if eval_prompts else None,
+        eval_temperature,
     )
     print(json.dumps(result))  # noqa: T201
