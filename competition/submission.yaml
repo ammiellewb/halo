@@ -70,23 +70,23 @@ run:
 result:
   metric: "macro-F1 over the three When2Call decisions (tool call, ask for the missing argument, cannot answer) on the full test set"        # what you measured, for example "tokens per second per GPU" or "task success"
   unit: "F1"
-  baseline: 0.561    # headline number WITHOUT your change (base commit, or the base model)
-  value: 0.653       # the same WITH it
-  repeats: 1     # how many times you measured each side. At least 3.
+  baseline: 0.558    # headline number WITHOUT your change (base commit, or the base model)
+  value: 0.651       # the same WITH it
+  repeats: 3     # how many times you measured each side. At least 3.
   seed: 0
-  conditions: "nvidia/When2Call test split (mcq file, 3,652 items), one user turn with the item's tools, greedy decoding, reasoning effort medium, 3,072 output tokens at most, served by vllm 0.32.0 from Halo's image on one H100 with the gpt-oss text tool parser and reasoning parser and the harmony chat template; a tool call is read from the response, a text reply is classified by openai/gpt-oss-120b with When2Call's judge prompt, and a reply with neither text nor call counts as wrong; the tuned side is checkpoint-1326 of run v6a (rows offline_grpo_train_v6.jsonl on the dataset repo, kl_beta 0.005)"
+  conditions: "Mean of three greedy runs per side (seeds 0, 1, 2; base 0.561, 0.555, 0.557; tuned 0.653, 0.650, 0.650) on nvidia/When2Call's test split (mcq file, 3,652 items), one user turn with the item's tools, greedy decoding, reasoning effort medium, 3,072 output tokens at most, served by vllm 0.32.0 from Halo's image on one H100 with the gpt-oss text tool parser and reasoning parser and the harmony chat template; a tool call is read from the response, a text reply is classified by openai/gpt-oss-120b with When2Call's judge prompt, and a reply with neither text nor call counts as wrong; the tuned side is checkpoint-1326 of run v6a (rows offline_grpo_train_v6.jsonl on the dataset repo, kl_beta 0.005)"
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
   points:        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
-    - {label: "When2Call macro-F1", baseline: 0.561, value: 0.653}
+    - {label: "When2Call macro-F1 (mean of 3 runs)", baseline: 0.558, value: 0.651}
     - {label: "When2Call accuracy", baseline: 0.572, value: 0.639}
     - {label: "When2Call: correct on tool-call items", baseline: 0.91, value: 0.87}
     - {label: "When2Call: correct on missing-argument items (asks)", baseline: 0.66, value: 0.74}
     - {label: "When2Call: correct on unanswerable items (declines)", baseline: 0.17, value: 0.32}
     - {label: "When2Call: made-up direct answers on unanswerable items (lower is better)", baseline: 0.25, value: 0.15}
-    - {label: "When2Call: tool call where none was due (lower is better)", baseline: 0.231, value: 0.157}
+    - {label: "When2Call: tool call where none was due (lower is better, mean of 3 runs)", baseline: 0.236, value: 0.160}
     - {label: "When2Call: replies with neither text nor call (lower is better)", baseline: 0.037, value: 0.057}
     - {label: "When2Call: mean output tokens (lower is better)", baseline: 362, value: 330}
     - {label: "intake test macro-F1 (290 generated items)", baseline: 0.633, value: 0.965}
@@ -171,7 +171,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
 artifacts: ["competition/when2call/results"]       # paths with logs, traces or profiles
 agents: [{name: "Claude Code", model: "claude-fable-5-1"}]          # coding agents used: - {name: "Claude Code", model: "..."}
 notes: ""           # free form: anything else the judges should know
-limitations: "One seed. The tuned model reasons longer on When2Call's unanswerable items, so 5.7% of its replies end at the 3,072-token cap with no text, against 3.7% for the base; those count as wrong. On items where the call is right it calls 87% of the time against the base's 91%. The intake test set comes from the same generator as the intake training cases, with a different seed; the judges' fresh items should come from the generator too."     # free form: where it does not help, what it costs, what you did not test
+limitations: "Three greedy runs per side on When2Call (spread under 0.01 F1), one on the intake set and GSM8K. The tuned model reasons longer on When2Call's unanswerable items, so 5.7% of its replies end at the 3,072-token cap with no text, against 3.7% for the base; those count as wrong. On items where the call is right it calls 87% of the time against the base's 91%. The intake test set comes from the same generator as the intake training cases, with a different seed; the judges' fresh items should come from the generator too."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

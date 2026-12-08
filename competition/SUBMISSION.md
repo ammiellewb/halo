@@ -21,9 +21,9 @@ The project post-trains it with Halo's offline GRPO: LoRA on attention and exper
 
 ## Result
 
-Both sides are served by vllm 0.32.0 from Halo's image on one H100 with the gpt-oss parsers and the harmony template, greedy decoding, one seed. A tool call is read from the response, a text reply is classified by gpt-oss-120b with When2Call's judge prompt, and a reply with neither text nor call counts as wrong.
+Both sides are served by vllm 0.32.0 from Halo's image on one H100 with the gpt-oss parsers and the harmony template, greedy decoding. When2Call was run three times per side (seeds 0, 1 and 2; base 0.561, 0.555, 0.557; tuned 0.653, 0.650, 0.650) and the headline is the mean; the intake set and GSM8K were run once. A tool call is read from the response, a text reply is classified by gpt-oss-120b with When2Call's judge prompt, and a reply with neither text nor call counts as wrong.
 
-On When2Call's 3,652-item test set, macro-F1 over the three decisions rises from 0.561 to 0.653 and accuracy from 0.572 to 0.639.
+On When2Call's 3,652-item test set, macro-F1 over the three decisions rises from 0.558 to 0.651 (means of three runs) and accuracy from 0.569 to 0.638.
 
 - correct on tool-call items: from 0.91 to 0.87
 - correct on missing-argument items, where the right move is to ask: from 0.66 to 0.74
@@ -60,7 +60,7 @@ vllm serve <checkpoint or unsloth/gpt-oss-20b-BF16> --served-model-name policy -
 
 ## Limits
 
-One seed. The tuned model reasons longer on When2Call's unanswerable items, so 5.7% of its replies end at the token cap with no text, against 3.7% for the base, and those count as wrong. On items where the call is right it calls 87% of the time against the base's 91%. The intake test set comes from the same generator as the intake training cases, with another seed. The eval classifies text replies with a judge model, so its text categories carry that judge's noise; tool calls are checked by rule.
+Three greedy runs per side on When2Call, one on the intake set and GSM8K. The tuned model reasons longer on When2Call's unanswerable items, so 5.7% of its replies end at the token cap with no text, against 3.7% for the base, and those count as wrong. On items where the call is right it calls 87% of the time against the base's 91%. The intake test set comes from the same generator as the intake training cases, with another seed. The eval classifies text replies with a judge model, so its text categories carry that judge's noise; tool calls are checked by rule.
 
 ## Acknowledgment
 
