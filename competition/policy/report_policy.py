@@ -68,7 +68,7 @@ def main() -> None:
         {"policy_compile": [], "policy_apply": []},
     )
     for row in rows:
-        if not row["completions"]:
+        if not row["completions"] or row.get("source") not in tokens:
             continue
         message, finish = row["completions"][0], row["finish_reasons"][0]
         used = (row.get("usage") or [{}])[0].get("completion_tokens", 0)
