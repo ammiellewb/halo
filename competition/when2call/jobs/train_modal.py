@@ -19,32 +19,43 @@ PROJECT = Path("competition/when2call")
 CONFIG = Path(os.environ.get("W2C_CONFIG", PROJECT / "configs/offline-grpo-gptoss-20b-when2call-lora-1gpu.yaml"))
 ROWS = Path(os.environ.get("W2C_ROWS", REPO_ROOT / PROJECT / "data/offline_grpo_train.jsonl"))
 RUN_NAME = os.environ.get("W2C_RUN", "offline-grpo-gptoss-20b-lora")
-IMAGE = "public.ecr.aws/whitecircle/halo:hopper-1.3.0"
+# One image per architecture: the Hopper image for H100/H200, the Blackwell image (FA4, which carries gpt-oss's sinks) for B200.
+IMAGES = {
+    "H100": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+    "H200": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+    "B200": "public.ecr.aws/whitecircle/halo:blackwell-1.3.0",
+}
 VOLUME_ROOT = "/mnt/halo"
 
 app = modal.App("w2c-offline-grpo-gptoss-20b")
 volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 
-image = (
-    modal.Image.from_registry(IMAGE)
-    .entrypoint([])
-    .env(
-        {
-            "PYTHONPATH": "/workspace",
-            "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
-            "HF_HOME": f"{VOLUME_ROOT}/hf",
-            "HF_DATASETS_CACHE": f"{VOLUME_ROOT}/hf/datasets",
-            "TMPDIR": f"{VOLUME_ROOT}/tmp",
-            "HALO_DATA_ROOT": VOLUME_ROOT,
-        }
+
+def _image(base: str) -> modal.Image:
+    return (
+        modal.Image.from_registry(base)
+        .entrypoint([])
+        .env(
+            {
+                "PYTHONPATH": "/workspace",
+                "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+                "HF_HOME": f"{VOLUME_ROOT}/hf",
+                "HF_DATASETS_CACHE": f"{VOLUME_ROOT}/hf/datasets",
+                "TMPDIR": f"{VOLUME_ROOT}/tmp",
+                "HALO_DATA_ROOT": VOLUME_ROOT,
+            }
+        )
+        .add_local_dir(REPO_ROOT / "halo", remote_path="/workspace/halo")
+        .add_local_dir(REPO_ROOT / "scripts", remote_path="/workspace/scripts")
+        .add_local_dir(REPO_ROOT / "jinja-templates", remote_path="/workspace/jinja-templates")
+        .add_local_dir(REPO_ROOT / PROJECT / "configs", remote_path=f"/workspace/{PROJECT}/configs")
+        .add_local_dir(REPO_ROOT / "competition/policy/configs", remote_path="/workspace/competition/policy/configs")
+        .add_local_file(ROWS, remote_path="/data/when2call/offline_grpo_train.jsonl")
     )
-    .add_local_dir(REPO_ROOT / "halo", remote_path="/workspace/halo")
-    .add_local_dir(REPO_ROOT / "scripts", remote_path="/workspace/scripts")
-    .add_local_dir(REPO_ROOT / "jinja-templates", remote_path="/workspace/jinja-templates")
-    .add_local_dir(REPO_ROOT / PROJECT / "configs", remote_path=f"/workspace/{PROJECT}/configs")
-    .add_local_dir(REPO_ROOT / "competition/policy/configs", remote_path="/workspace/competition/policy/configs")
-    .add_local_file(ROWS, remote_path="/data/when2call/offline_grpo_train.jsonl")
-)
+
+
+hopper_image = _image(IMAGES["H200"])
+blackwell_image = _image(IMAGES["B200"])
 
 
 def _load_env_file() -> dict[str, str]:
@@ -80,19 +91,24 @@ def train(smoke: bool, run_name: str, config: str, extra: list[str]) -> int:
     return result.returncode
 
 
-@app.function(image=image, gpu="H200", volumes={VOLUME_ROOT: volume}, secrets=secrets, timeout=4 * 3600)
+@app.function(image=hopper_image, gpu="H200", volumes={VOLUME_ROOT: volume}, secrets=secrets, timeout=4 * 3600)
 def train_h200(smoke: bool, run_name: str, config: str, extra: list[str]) -> int:
     return train(smoke, run_name, config, extra)
 
 
-@app.function(image=image, gpu="H100", volumes={VOLUME_ROOT: volume}, secrets=secrets, timeout=4 * 3600)
+@app.function(image=hopper_image, gpu="H100", volumes={VOLUME_ROOT: volume}, secrets=secrets, timeout=4 * 3600)
 def train_h100(smoke: bool, run_name: str, config: str, extra: list[str]) -> int:
+    return train(smoke, run_name, config, extra)
+
+
+@app.function(image=blackwell_image, gpu="B200", volumes={VOLUME_ROOT: volume}, secrets=secrets, timeout=4 * 3600)
+def train_b200(smoke: bool, run_name: str, config: str, extra: list[str]) -> int:
     return train(smoke, run_name, config, extra)
 
 
 @app.local_entrypoint()
 def main(smoke: bool = False, gpu: str = "H200", extra: str = "") -> None:
-    runner = {"H200": train_h200, "H100": train_h100}[gpu]
+    runner = {"H200": train_h200, "H100": train_h100, "B200": train_b200}[gpu]
     # The run name and recipe are read on the host and travel as arguments: the container has no W2C_* variables.
     returncode = runner.remote(smoke, RUN_NAME, str(CONFIG), extra.split())
     if returncode != 0:
