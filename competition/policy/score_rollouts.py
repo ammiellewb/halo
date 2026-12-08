@@ -8,6 +8,7 @@ import argparse
 import json
 import logging
 import random
+import re
 import statistics
 from collections import Counter
 from pathlib import Path
@@ -19,6 +20,7 @@ from spec import PolicySpec
 
 logger = logging.getLogger(__name__)
 
+BOXED = re.compile(r"\\boxed\{([^{}]*)\}")
 ERROR_SPREAD = 0.2
 LENGTH_ONLY_SHARE = 0.33
 # The recipe's sequence budget: a prompt or completion past it is left out rather than truncated mid-thought.
@@ -27,8 +29,20 @@ MAX_COMPLETION_TOKENS = 3000
 MIN_GROUP = 4
 
 
+def score_anchor(message: dict, gold_answer: str, finish_reason: str) -> tuple[float, dict]:
+    """A GSM8K anchor: 1 when the reply's last boxed number is the gold answer, 0 otherwise or when truncated."""
+    if finish_reason == "length":
+        return 0.0, {"error": "truncated"}
+    boxed = BOXED.findall(message.get("content") or "")
+    predicted = boxed[-1].replace(",", "").replace("$", "").strip() if boxed else None
+    return float(predicted == str(gold_answer).replace(",", "").strip()), {"predicted": predicted}
+
+
 def reward_of(row: dict, message: dict, finish_reason: str, tokens: int) -> tuple[float, dict]:
-    if row["source"] == "policy_compile":
+    if row.get("label") == "gsm8k":
+        base, details = score_anchor(message, row["gold_answer"], finish_reason)
+        reward = base * length_factor(tokens, LENGTH_BUDGET_TOKENS, LENGTH_CHARGE) if base > 0 else base
+    elif row["source"] == "policy_compile":
         spec = PolicySpec.from_dict(row["spec"])
         cases = [case_of(c) for c in row["hidden_cases"]]
         base, details = score_compile(message.get("content") or "", spec, cases, finish_reason)
@@ -61,8 +75,8 @@ def score_row(row: dict) -> dict | None:
         return None
     return {
         "id": row["id"],
-        "source": row["source"],
-        "policy_id": row["policy_id"],
+        "source": row.get("source") or "anchor",
+        "policy_id": row.get("policy_id", ""),
         "label": row["label"],
         "prompt": row["prompt"],
         "tools": json.dumps(row["tools"]),
