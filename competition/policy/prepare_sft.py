@@ -9,6 +9,7 @@ import random
 from collections import Counter
 from pathlib import Path
 
+from score_rollouts import reward_of
 from settings import DATA_DIR, configure_logging, read_jsonl
 
 logger = logging.getLogger(__name__)
@@ -17,27 +18,36 @@ MIN_REWARD = 0.9
 
 
 def best_completion(row: dict) -> dict | None:
-    ranked = sorted(
-        zip(row["rewards"], row["completions"], strict=True),
-        key=lambda pair: (-pair[0], len(json.dumps(pair[1]))),
-    )
+    """The best-rewarded completion of a scored group (`completions` wrap one message each) or of a raw rollout row
+    (scored here, every sampled completion included, so groups whose rewards tied are not lost)."""
+    if "rewards" in row:
+        pairs = [
+            (reward, completion[0]) for reward, completion in zip(row["rewards"], row["completions"], strict=True)
+        ]
+    else:
+        pairs = [
+            (reward_of(row, message, finish, 0, length_charge=0.0)[0], message)
+            for message, finish in zip(row["completions"], row["finish_reasons"], strict=True)
+        ]
+    ranked = sorted(pairs, key=lambda pair: (-pair[0], len(json.dumps(pair[1]))))
     reward, completion = ranked[0]
-    return completion[0] if reward >= MIN_REWARD else None
+    return completion if reward >= MIN_REWARD else None
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rows", type=Path, required=True, help="scored offline-GRPO rows")
+    parser.add_argument("--rows", type=Path, nargs="+", required=True, help="scored offline-GRPO rows or raw rollouts")
     parser.add_argument("--output", type=Path, default=DATA_DIR / "sft_train.jsonl")
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
     configure_logging()
     kept, dropped = [], Counter()
-    for row in read_jsonl(args.rows):
+    for row in (r for path in args.rows for r in read_jsonl(path)):
         message = best_completion(row)
         if message is None:
-            dropped[row["source"]] += 1
+            dropped[row.get("source") or "anchor"] += 1
             continue
+        row.setdefault("source", "anchor")
         tools = row["tools"] if isinstance(row["tools"], list) else json.loads(row["tools"])
         kept.append({"id": row["id"], "source": row["source"], "prompt": [*row["prompt"], message], "tools": tools})
     random.Random(args.seed).shuffle(kept)
