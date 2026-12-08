@@ -176,7 +176,7 @@ def run(
         server.terminate()
 
 
-@app.function(image=image, gpu="H100", volumes={VOLUME_ROOT: volume}, secrets=secrets, timeout=4 * 3600)
+@app.function(image=image, gpu="H100", volumes={VOLUME_ROOT: volume}, secrets=secrets, timeout=8 * 3600)
 def run_h100(
     model_path: str,
     family: str,
