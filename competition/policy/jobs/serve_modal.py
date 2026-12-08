@@ -8,6 +8,7 @@ server session. From the root of the checkout:
 Outputs land on the halo-runs Volume under policy/<tag>/; the server flags follow Halo's compose files per family."""
 
 import json
+import shutil
 import subprocess
 import time
 import urllib.request
@@ -128,8 +129,11 @@ def run(
     eval_temperature: float,
     eval_repeats: int,
 ) -> dict:
+    # Written on local disk and copied to the Volume once complete: a reader can see a Volume file mid-write.
     out_dir = Path(VOLUME_ROOT, "policy", tag)
     out_dir.mkdir(parents=True, exist_ok=True)
+    work_dir = Path("/work/out")
+    work_dir.mkdir(parents=True, exist_ok=True)
     prompts_path = Path("/work/prompts.jsonl")
     prompts_path.write_bytes(prompts)
     server = subprocess.Popen(
@@ -149,9 +153,10 @@ def run(
         _wait_for_server(server)
         result = {}
         if mode in ("rollouts", "both"):
-            rollouts = out_dir / "rollouts.jsonl"
+            rollouts = work_dir / "rollouts.jsonl"
             _sample(prompts_path, rollouts, family, max_tokens, limit, ["--n", str(n), "--temperature", "1.0"])
-            result["rollouts"] = str(rollouts)
+            shutil.copy(rollouts, out_dir / rollouts.name)
+            result["rollouts"] = str(out_dir / rollouts.name)
             volume.commit()
         if mode in ("eval", "both"):
             eval_path = Path("/work/eval_prompts.jsonl")
@@ -159,7 +164,7 @@ def run(
             result["metrics"] = []
             for repeat in range(eval_repeats):
                 suffix = "" if eval_repeats == 1 else f"_{repeat}"
-                rollouts = out_dir / f"eval_rollouts{suffix}.jsonl"
+                rollouts = work_dir / f"eval_rollouts{suffix}.jsonl"
                 _sample(
                     eval_path,
                     rollouts,
@@ -168,13 +173,15 @@ def run(
                     limit,
                     ["--n", "1", "--temperature", str(eval_temperature), "--min_samples", "1"],
                 )
-                report = out_dir / f"report{suffix}.json"
+                report = work_dir / f"report{suffix}.json"
                 subprocess.run(
                     ["python3", "/work/policy/report_policy.py", "--rollouts", str(rollouts), "--output", str(report), "--tag", tag],
                     check=True,
                     cwd="/work/policy",
                 )  # fmt: skip
                 result["metrics"].append(json.loads(report.read_text())["metrics"])
+                shutil.copy(rollouts, out_dir / rollouts.name)
+                shutil.copy(report, out_dir / report.name)
                 volume.commit()
         return result
     finally:
