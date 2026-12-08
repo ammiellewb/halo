@@ -9,6 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from report_policy import read_rows
 from settings import PROJECT_DIR, configure_logging
 
 logger = logging.getLogger(__name__)
@@ -39,7 +40,7 @@ def main() -> None:
     results.mkdir(exist_ok=True)
     per_split: dict[str, list[dict]] = {split: [] for split in SPLITS}
     for repeat, path in enumerate(args.rollouts):
-        rows = [json.loads(line) for line in path.read_text().splitlines()]
+        rows = read_rows(path)
         for split, keep in SPLITS.items():
             split_path = path.with_name(f"{path.stem}_{split}.jsonl")
             split_path.write_text("".join(json.dumps(r) + "\n" for r in rows if keep(r)))

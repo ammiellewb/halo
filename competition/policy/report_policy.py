@@ -38,6 +38,17 @@ def predicted_decision(details: dict) -> str:
     return "none"
 
 
+def read_rows(path: Path) -> list[dict]:
+    """The file's rows; a line that does not parse is skipped with a warning rather than failing the report."""
+    rows = []
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError as e:
+            logger.warning("%s line %d skipped: %s", path.name, number, e)
+    return rows
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rollouts", type=Path, required=True, help="single-sample greedy rollouts of a prompt file")
@@ -45,7 +56,7 @@ def main() -> None:
     parser.add_argument("--tag", default="")
     args = parser.parse_args()
     configure_logging()
-    rows = [json.loads(line) for line in args.rollouts.read_text().splitlines()]
+    rows = read_rows(args.rollouts)
     items, compile_acc, compile_runs, apply_pairs, undue, tokens = (
         [],
         [],
