@@ -157,4 +157,3 @@ if __name__ == "__main__":
     test_apply_prompt_carries_policy_record_and_field_names()
     test_apply_tools_schema()
     test_target_apply_call()
-    print("ok")

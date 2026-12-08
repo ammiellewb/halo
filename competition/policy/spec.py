@@ -119,6 +119,7 @@ class PolicySpec:
     text: str
     fields: list[Field]
     criteria: list[Criterion]
+    scope: str = ""
     notes: str = ""
     _referenced: dict[str, frozenset[str]] = field(default_factory=dict, repr=False)
 
@@ -166,6 +167,7 @@ class PolicySpec:
             "source_url": self.source_url,
             "domain": self.domain,
             "text": self.text,
+            "scope": self.scope,
             "notes": self.notes,
             "fields": [
                 {
@@ -190,6 +192,7 @@ class PolicySpec:
             source_url=data.get("source_url", ""),
             domain=data.get("domain", ""),
             text=data["text"],
+            scope=data.get("scope", ""),
             notes=data.get("notes", ""),
             fields=[
                 Field(

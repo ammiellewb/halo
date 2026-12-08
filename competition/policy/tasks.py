@@ -83,6 +83,7 @@ def describe_schema(spec: PolicySpec) -> str:
 def build_compile_prompt(spec: PolicySpec) -> list[dict]:
     user = (
         f"Policy: {spec.title}\n\n{spec.text}\n\n"
+        f"The checker decides requests for: {spec.scope}\n\n"
         f"Case schema (a case is a dict keyed by these field names; a field absent from the dict was not provided):\n"
         f"{describe_schema(spec)}\n\n"
         "Write a Python function `def evaluate(case: dict) -> dict` that applies this policy to one case and returns "
@@ -151,6 +152,7 @@ def build_apply_prompt(spec: PolicySpec, case: Case, rng: random.Random) -> list
     system = (
         f"{APPLY_SYSTEM}\n\n"
         f"Policy: {spec.title}\n{spec.text}\n\n"
+        f"Requests under review: {spec.scope}\n\n"
         f"{DECISION_ORDER}\n\n"
         f"Record schema (use these exact field names in request_additional_info):\n{describe_schema(spec)}"
     )

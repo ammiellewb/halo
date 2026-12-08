@@ -156,7 +156,7 @@ def score_apply(message: dict, case: Case, finish_reason: str) -> tuple[float, d
         return 0.0, {**details, "error": "unparseable arguments"}
     if not isinstance(arguments, dict):
         return 0.0, {**details, "error": "unparseable arguments"}
-    (key, expected), *_ = target["arguments"].items()
+    key, expected = next(iter(target["arguments"].items()))
     value = arguments.get(key)
     hit = isinstance(value, str) and value.strip() == expected
     return 0.5 + 0.5 * hit, {**details, key: value}

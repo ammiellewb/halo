@@ -147,6 +147,14 @@ def test_stdout_noise_and_odd_returns_are_tolerated():
     assert score_compile(fenced(padded), SPEC, [NEEDS], "stop")[0] == 0.0
 
 
+def test_needs_info_requires_the_missing_field():
+    asks_bmi = CORRECT.replace('return needs("has_comorbidity")', 'return needs("bmi")')
+    reward, details = score_compile(fenced(asks_bmi), SPEC, [NEEDS, APPROVE], "stop")
+    assert details["verdicts"] == [False, True] and reward == 0.5
+    no_field = "def evaluate(case):\n    return {'decision': 'needs_info', 'criterion': 'bmi'}\n"
+    assert score_compile(fenced(no_field), SPEC, [NEEDS], "stop")[0] == 0.0
+
+
 def test_crashing_process_scores_zero():
     reward, details = score_compile(fenced("import os\nos._exit(3)\n"), SPEC, CASES, "stop")
     assert reward == 0.0 and "exited with 3" in details["error"]
@@ -219,9 +227,9 @@ if __name__ == "__main__":
     test_ignoring_one_criterion_earns_partial_credit()
     test_one_raising_case_is_wrong_alone()
     test_stdout_noise_and_odd_returns_are_tolerated()
+    test_needs_info_requires_the_missing_field()
     test_crashing_process_scores_zero()
     test_score_apply_determinations()
     test_score_apply_requests()
     test_score_apply_malformed_calls()
     test_length_factor()
-    print("ok")

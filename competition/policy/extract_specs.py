@@ -126,7 +126,13 @@ async def extract(client, policy: dict, rng: random.Random) -> tuple[dict | None
             if not data.get("scope"):
                 return None, "no checkable conditions"
             spec = PolicySpec.from_dict(
-                {**policy, "fields": data["fields"], "criteria": data["criteria"], "notes": data.get("notes", "")}
+                {
+                    **policy,
+                    "fields": data["fields"],
+                    "criteria": data["criteria"],
+                    "scope": data["scope"],
+                    "notes": data.get("notes", ""),
+                }
             )
             cases = generate_cases(spec, rng, CASES_PER_DECISION)
             scope = data["scope"]
@@ -174,7 +180,6 @@ async def extract(client, policy: dict, rng: random.Random) -> tuple[dict | None
         return None, f"gate agreement {agreed}/{len(gate_cases)}; expected {expected}; gate {got}"
     return {
         **spec.to_dict(),
-        "scope": scope,
         "cases": [
             {"values": c.values, "decision": c.decision, "criterion": c.criterion, "missing_field": c.missing_field}
             for c in cases
@@ -184,13 +189,13 @@ async def extract(client, policy: dict, rng: random.Random) -> tuple[dict | None
 
 
 async def run(source: str, limit: int | None, seed: int) -> None:
-    policies = [json.loads(line) for line in open(DATA_DIR / f"policies_{source}.jsonl")]
+    policies = [json.loads(line) for line in (DATA_DIR / f"policies_{source}.jsonl").read_text().splitlines()]
     out = DATA_DIR / f"specs_{source}.jsonl"
     rejected_out = DATA_DIR / f"specs_{source}_rejected.jsonl"
     done = set()
     for path in (out, rejected_out):
         if path.exists():
-            done |= {json.loads(line)["policy_id"] for line in open(path)}
+            done |= {json.loads(line)["policy_id"] for line in path.read_text().splitlines()}
     todo = [p for p in policies if p["policy_id"] not in done][:limit]
     logger.info("%s: %d policies, %d done, %d to extract", source, len(policies), len(done), len(todo))
     client = api_client()

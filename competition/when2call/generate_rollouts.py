@@ -91,9 +91,7 @@ async def sample_row(client, row: dict, args, semaphore) -> dict:
         if sample is not None
     ]
     return {
-        **{key: row[key] for key in ("id", "prompt", "tools", "label", "target_call")},
-        **({"gold_answer": row["gold_answer"]} if "gold_answer" in row else {}),
-        **({key: row[key] for key in ("source", "domain", "missing_argument") if key in row}),
+        **row,
         "reasoning_effort": args.reasoning_effort,
         "completions": [sample["message"] for sample in samples],
         "finish_reasons": [sample["finish_reason"] for sample in samples],
