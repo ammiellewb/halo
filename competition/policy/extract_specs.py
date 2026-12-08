@@ -9,7 +9,7 @@ import logging
 import random
 import traceback
 
-from settings import DATA_DIR, EXTRACTOR_MODEL, api_client, configure_logging
+from settings import DATA_DIR, EXTRACTOR_MODEL, api_client, configure_logging, read_jsonl
 from spec import Case, PolicySpec, SpecError, generate_cases
 
 logger = logging.getLogger(__name__)
@@ -189,13 +189,13 @@ async def extract(client, policy: dict, rng: random.Random) -> tuple[dict | None
 
 
 async def run(source: str, limit: int | None, seed: int) -> None:
-    policies = [json.loads(line) for line in (DATA_DIR / f"policies_{source}.jsonl").read_text().splitlines()]
+    policies = read_jsonl(DATA_DIR / f"policies_{source}.jsonl")
     out = DATA_DIR / f"specs_{source}.jsonl"
     rejected_out = DATA_DIR / f"specs_{source}_rejected.jsonl"
     done = set()
     for path in (out, rejected_out):
         if path.exists():
-            done |= {json.loads(line)["policy_id"] for line in path.read_text().splitlines()}
+            done |= {row["policy_id"] for row in read_jsonl(path)}
     todo = [p for p in policies if p["policy_id"] not in done][:limit]
     logger.info("%s: %d policies, %d done, %d to extract", source, len(policies), len(done), len(todo))
     client = api_client()

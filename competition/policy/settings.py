@@ -1,5 +1,6 @@
 """Paths, model names and the OpenAI-compatible client shared by the policy project's scripts."""
 
+import json
 import logging
 import os
 from pathlib import Path
@@ -38,3 +39,9 @@ def api_client() -> AsyncOpenAI:
     if not key:
         raise SystemExit(f"{API_KEY_ENV} is not set; put it in the repo-root .env or export it")
     return AsyncOpenAI(base_url=API_BASE_URL, api_key=key)
+
+
+def read_jsonl(path: Path) -> list[dict]:
+    """The file's rows. Lines end at a newline alone: a model reply can carry U+2028 or another separator that
+    `str.splitlines` would split on."""
+    return [json.loads(line) for line in path.read_text().split("\n") if line.strip()]

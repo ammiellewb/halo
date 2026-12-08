@@ -5,7 +5,7 @@ import logging
 import random
 
 from prepare_prompts import split_of
-from settings import DATA_DIR, configure_logging
+from settings import DATA_DIR, configure_logging, read_jsonl
 
 logger = logging.getLogger(__name__)
 
@@ -21,8 +21,7 @@ def main() -> None:
         path = DATA_DIR / f"specs_{source}.jsonl"
         if not path.exists():
             continue
-        for line in path.read_text().splitlines():
-            spec = json.loads(line)
+        for spec in read_jsonl(path):
             cases = spec["cases"]
             picked = [
                 c

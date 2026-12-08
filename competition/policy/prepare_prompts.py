@@ -9,7 +9,7 @@ import logging
 import random
 from pathlib import Path
 
-from settings import DATA_DIR, configure_logging
+from settings import DATA_DIR, configure_logging, read_jsonl
 from spec import Case, PolicySpec, SpecError, generate_cases
 from tasks import APPLY_TOOLS, build_apply_prompt, build_compile_prompt, target_apply_call, with_distractors
 
@@ -35,8 +35,7 @@ def load_specs(sources: tuple[str, ...], verdicts: dict[str, str]) -> list[dict]
         path = DATA_DIR / f"specs_{source}.jsonl"
         if not path.exists():
             continue
-        for line in path.read_text().splitlines():
-            record = json.loads(line)
+        for record in read_jsonl(path):
             if verdicts.get(record["policy_id"], "matches") == "matches":
                 specs.append(record)
     return specs

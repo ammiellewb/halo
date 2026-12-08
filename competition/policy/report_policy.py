@@ -41,7 +41,9 @@ def predicted_decision(details: dict) -> str:
 def read_rows(path: Path) -> list[dict]:
     """The file's rows; a line that does not parse is skipped with a warning rather than failing the report."""
     rows = []
-    for number, line in enumerate(path.read_text().splitlines(), 1):
+    for number, line in enumerate(path.read_text().split("\n"), 1):
+        if not line.strip():
+            continue
         try:
             rows.append(json.loads(line))
         except json.JSONDecodeError as e:

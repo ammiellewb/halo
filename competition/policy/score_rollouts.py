@@ -15,7 +15,7 @@ from pathlib import Path
 
 from prepare_prompts import case_of
 from score import LENGTH_BUDGET_TOKENS, LENGTH_CHARGE, length_factor, score_apply, score_compile
-from settings import DATA_DIR, configure_logging
+from settings import DATA_DIR, configure_logging, read_jsonl
 from spec import PolicySpec
 
 logger = logging.getLogger(__name__)
@@ -124,7 +124,7 @@ def main() -> None:
     args = parser.parse_args()
     configure_logging()
     rng = random.Random(args.seed)
-    rows = [json.loads(line) for line in args.rollouts.read_text().splitlines()]
+    rows = read_jsonl(args.rollouts)
     kept, dropped = [], Counter()
     by_source = {}
     for row in rows:
@@ -139,7 +139,7 @@ def main() -> None:
         kept.append(scored)
         by_source.setdefault(scored["source"], []).extend(scored["rewards"])
     if args.anchors:
-        anchors = [anchor_row(json.loads(line)) for line in args.anchors.read_text().splitlines()]
+        anchors = [anchor_row(row) for row in read_jsonl(args.anchors)]
         anchors = [a for a in anchors if a["label"] == "gsm8k"]
         kept += anchors
         rng.shuffle(kept)
