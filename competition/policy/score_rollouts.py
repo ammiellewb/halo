@@ -54,14 +54,17 @@ def reward_of(row: dict, message: dict, finish_reason: str, tokens: int) -> tupl
     return round(reward, 4), details
 
 
-def score_row(row: dict) -> dict | None:
+def score_row(row: dict, max_completion_tokens: int = MAX_COMPLETION_TOKENS) -> dict | None:
+    """The group's Halo row, or None when it carries no signal. A completion past the token budget is kept only when
+    it was cut off by the sampler: its reward is 0 whatever the trainer sees of it, while a finished answer cut by the
+    trainer would reward a prefix."""
     usage = row.get("usage") or [{}] * len(row["completions"])
     if usage and usage[0] and usage[0].get("prompt_tokens", 0) > MAX_PROMPT_TOKENS:
         return None
     kept = [
         (message, finish, use)
         for message, finish, use in zip(row["completions"], row["finish_reasons"], usage, strict=True)
-        if (use or {}).get("completion_tokens", 0) <= MAX_COMPLETION_TOKENS
+        if (use or {}).get("completion_tokens", 0) <= max_completion_tokens or finish == "length"
     ]
     if len(kept) < MIN_GROUP:
         return None
@@ -112,6 +115,7 @@ def main() -> None:
         help="scored rows of a general task (GSM8K groups from the When2Call project) appended as anchors",
     )
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--max_completion_tokens", type=int, default=MAX_COMPLETION_TOKENS)
     args = parser.parse_args()
     configure_logging()
     rng = random.Random(args.seed)
@@ -119,7 +123,7 @@ def main() -> None:
     kept, dropped = [], Counter()
     by_source = {}
     for row in rows:
-        scored = score_row(row)
+        scored = score_row(row, args.max_completion_tokens)
         if scored is None:
             dropped[row.get("source") or "anchor"] += 1
             continue
