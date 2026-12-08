@@ -5,14 +5,14 @@
 #
 # The server is a vLLM instance of Halo's image serving the base release or the tuned checkpoint with the Gemma 4
 # flags (competition/SUBMISSION.md gives the launch line). One sample per item at temperature 1, the sampling both
-# model cards recommend; the seed names the repeat. Rewards are rule-based, so no judge or API key is needed. Prints
+# model cards recommend; the seed names the repeat. Rewards are rule-based: no judge or API key is needed. Prints
 # the held-out and transfer metrics and the GSM8K accuracy and writes the per-item reports under results/.
 set -euo pipefail
 
 MODEL=${1:?served model name}
 SEED=${2:?seed}
 OUT=${3:-${HALO_DATA_ROOT:-/data}/policy/evals/${MODEL//\//_}}
-: "${VLLM_SERVER_URL:?VLLM_SERVER_URL is the server's OpenAI-compatible base URL, such as http://localhost:8000/v1}"
+: "${VLLM_SERVER_URL:?VLLM_SERVER_URL is the OpenAI-compatible base URL of the server, such as http://localhost:8000/v1}"
 export W2C_API_BASE_URL=$VLLM_SERVER_URL W2C_API_KEY_ENV=VLLM_API_KEY VLLM_API_KEY=${VLLM_API_KEY:-none}
 
 mkdir -p "$OUT"
