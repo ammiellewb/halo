@@ -1,0 +1,1245 @@
+{
+ "tag": "medgemma-v1-t1-transfer-rep2",
+ "rollouts": "data/evals/medgemma-v1-t1/eval_rollouts_2_transfer.jsonl",
+ "metrics": {
+  "n_compile": 8,
+  "compile_case_accuracy": 0.0375,
+  "compile_runnable_rate": 0.125,
+  "compile_mean_tokens": 3976.9,
+  "n_apply": 64,
+  "apply_accuracy": 0.1094,
+  "apply_macro_f1": 0.208,
+  "apply_undue_determination_rate": 0.1154,
+  "apply_mean_tokens": 4705.6,
+  "apply_confusion": {
+   "approve": {
+    "approve": 3,
+    "none": 14
+   },
+   "deny": {
+    "none": 18,
+    "deny": 3
+   },
+   "needs_info": {
+    "needs_info": 1,
+    "none": 25
+   }
+  },
+  "truncated_rate": 0.6806
+ },
+ "items": [
+  {
+   "id": "tau2-airline-4-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "stop",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "0 tool calls"
+   }
+  },
+  {
+   "id": "tau2-airline-1-apply-6",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9437,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "tau2-airline-1-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "flight_status"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "flight_status"
+   }
+  },
+  {
+   "id": "tau2-retail-0-apply-5",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9141,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "tau2-airline-1-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "stop",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "membership_level"
+     }
+    },
+    "tool": null,
+    "error": "0 tool calls"
+   }
+  },
+  {
+   "id": "tau2-telecom-3-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "stop",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "0 tool calls"
+   }
+  },
+  {
+   "id": "tau2-retail-0-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "stop",
+   "details": {
+    "policy_id": "tau2-retail-0",
+    "verdicts": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": "import failed: SyntaxError: invalid syntax (submission.py, line 31)"
+   }
+  },
+  {
+   "id": "tau2-retail-4-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "stop",
+   "details": {
+    "policy_id": "tau2-retail-4",
+    "verdicts": [],
+    "error": "no single python block"
+   }
+  },
+  {
+   "id": "tau2-retail-4-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "order_status"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "tau2-airline-5-apply-4",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "tau2-airline-4-apply-4",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "stop",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "0 tool calls"
+   }
+  },
+  {
+   "id": "tau2-telecom-3-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "stop",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "0 tool calls"
+   }
+  },
+  {
+   "id": "tau2-airline-1-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-retail-4-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-retail-6-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "order_status"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-retail-6-apply-4",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "stop",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "0 tool calls"
+   }
+  },
+  {
+   "id": "tau2-airline-5-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "facts_confirmed"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-retail-0-apply-7",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9221,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "tau2-airline-5-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-retail-4-apply-7",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-3-apply-4",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-5-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.3,
+   "finish_reason": "stop",
+   "details": {
+    "policy_id": "tau2-airline-5",
+    "verdicts": [
+     true,
+     false,
+     false,
+     false,
+     true,
+     false,
+     false,
+     true,
+     false,
+     false
+    ],
+    "error": null
+   }
+  },
+  {
+   "id": "tau2-airline-1-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "stop",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "membership_level"
+     }
+    },
+    "tool": null,
+    "error": "0 tool calls"
+   }
+  },
+  {
+   "id": "tau2-telecom-3-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "bill_amount_due"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-3-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "any_flight_flown"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-4-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "stop",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "flight_portion_flown"
+     }
+    },
+    "tool": null,
+    "error": "0 tool calls"
+   }
+  },
+  {
+   "id": "tau2-retail-4-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9565,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "tau2-retail-6-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "product_type_change"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-3-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "cabin_change_applies_to_all_flights"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "tau2-airline-1-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "stop",
+   "details": {
+    "policy_id": "tau2-airline-1",
+    "verdicts": [],
+    "error": "no single python block"
+   }
+  },
+  {
+   "id": "tau2-retail-4-apply-6",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-retail-4-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "payment_method"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-retail-6-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9032,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "tau2-airline-1-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-telecom-3-apply-6",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-1-apply-5",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-4-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-4-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "flight_portion_flown"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-retail-0-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "action_type"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-retail-4-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "order_status"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-3-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-4-apply-7",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-5-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-5-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-5-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "facts_confirmed"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-telecom-3-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "stop",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "0 tool calls"
+   }
+  },
+  {
+   "id": "tau2-airline-3-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "tau2-airline-3",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-4-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "tau2-airline-4",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-retail-0-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-3-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-3-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "any_flight_flown"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "tau2-telecom-3-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-retail-6-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "payment_method"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-retail-0-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-3-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-retail-6-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "order_status"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-telecom-3-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "tau2-telecom-3",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-4-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-retail-0-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "order_status"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-retail-6-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "order_status"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-retail-6-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-retail-0-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "order_status"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-4-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-telecom-3-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "bill_status"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-retail-4-apply-5",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-3-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-5-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "complaint_type"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-retail-6-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "tau2-retail-6",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-telecom-3-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-5-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "membership_level"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-retail-0-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "action_type"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "tau2-airline-1-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  }
+ ]
+}

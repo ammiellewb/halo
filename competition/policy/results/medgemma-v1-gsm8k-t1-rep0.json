@@ -1,0 +1,10 @@
+{
+ "tag": "medgemma-v1-gsm8k-t1-rep0",
+ "rollouts": "data/evals/medgemma-v1-t1/eval_rollouts_0.jsonl",
+ "metrics": {
+  "n": 300,
+  "gsm8k_accuracy": 0.05,
+  "truncated_rate": 0.3333,
+  "mean_completion_tokens": 2809.6
+ }
+}
