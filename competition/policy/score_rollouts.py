@@ -32,9 +32,11 @@ def reward_of(row: dict, message: dict, finish_reason: str, tokens: int) -> tupl
         spec = PolicySpec.from_dict(row["spec"])
         cases = [case_of(c) for c in row["hidden_cases"]]
         base, details = score_compile(message.get("content") or "", spec, cases, finish_reason)
+        reward = base
     else:
+        # Only the apply task is charged for length: a checker's worth is its verdicts, not its brevity.
         base, details = score_apply(message, case_of(row["case"]), finish_reason)
-    reward = base * length_factor(tokens, LENGTH_BUDGET_TOKENS, LENGTH_CHARGE) if base > 0 else base
+        reward = base * length_factor(tokens, LENGTH_BUDGET_TOKENS, LENGTH_CHARGE) if base > 0 else base
     return round(reward, 4), details
 
 
@@ -70,11 +72,31 @@ def score_row(row: dict) -> dict | None:
     }
 
 
+def anchor_row(row: dict) -> dict:
+    """An anchor group in the policy rows' shape, so every row carries the same keys."""
+    return {
+        "id": row["id"],
+        "source": "anchor",
+        "policy_id": "",
+        "label": row["label"],
+        "prompt": row["prompt"],
+        "tools": row["tools"] if isinstance(row["tools"], str) else json.dumps(row["tools"]),
+        "completions": row["completions"],
+        "rewards": row["rewards"],
+        "reward_details": [{} for _ in row["rewards"]],
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rollouts", type=Path, default=DATA_DIR / "rollouts_train.jsonl")
     parser.add_argument("--output", type=Path, default=DATA_DIR / "offline_grpo_train.jsonl")
     parser.add_argument("--length_only_share", type=float, default=LENGTH_ONLY_SHARE)
+    parser.add_argument(
+        "--anchors",
+        type=Path,
+        help="scored rows of a general task (GSM8K groups from the When2Call project) appended as anchors",
+    )
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
     configure_logging()
@@ -93,6 +115,12 @@ def main() -> None:
             continue
         kept.append(scored)
         by_source.setdefault(row["source"], []).extend(scored["rewards"])
+    if args.anchors:
+        anchors = [anchor_row(json.loads(line)) for line in args.anchors.read_text().splitlines()]
+        anchors = [a for a in anchors if a["label"] == "gsm8k"]
+        kept += anchors
+        rng.shuffle(kept)
+        logger.info("%d anchor groups appended", len(anchors))
     with open(args.output, "w") as f:
         for row in kept:
             f.write(json.dumps(row) + "\n")
