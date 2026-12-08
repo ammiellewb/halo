@@ -42,6 +42,7 @@ image = (
     .add_local_dir(REPO_ROOT / "scripts", remote_path="/workspace/scripts")
     .add_local_dir(REPO_ROOT / "jinja-templates", remote_path="/workspace/jinja-templates")
     .add_local_dir(REPO_ROOT / PROJECT / "configs", remote_path=f"/workspace/{PROJECT}/configs")
+    .add_local_dir(REPO_ROOT / "competition/policy/configs", remote_path="/workspace/competition/policy/configs")
     .add_local_file(ROWS, remote_path="/data/when2call/offline_grpo_train.jsonl")
 )
 
