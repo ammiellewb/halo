@@ -38,10 +38,12 @@ def score_anchor(message: dict, gold_answer: str, finish_reason: str) -> tuple[f
     return float(predicted == str(gold_answer).replace(",", "").strip()), {"predicted": predicted}
 
 
-def reward_of(row: dict, message: dict, finish_reason: str, tokens: int) -> tuple[float, dict]:
+def reward_of(
+    row: dict, message: dict, finish_reason: str, tokens: int, length_charge: float = LENGTH_CHARGE
+) -> tuple[float, dict]:
     if row.get("label") == "gsm8k":
         base, details = score_anchor(message, row["gold_answer"], finish_reason)
-        reward = base * length_factor(tokens, LENGTH_BUDGET_TOKENS, LENGTH_CHARGE) if base > 0 else base
+        reward = base * length_factor(tokens, LENGTH_BUDGET_TOKENS, length_charge) if base > 0 else base
     elif row["source"] == "policy_compile":
         spec = PolicySpec.from_dict(row["spec"])
         cases = [case_of(c) for c in row["hidden_cases"]]
@@ -50,11 +52,13 @@ def reward_of(row: dict, message: dict, finish_reason: str, tokens: int) -> tupl
     else:
         # Only the apply task is charged for length: a checker's worth is its verdicts, not its brevity.
         base, details = score_apply(message, case_of(row["case"]), finish_reason)
-        reward = base * length_factor(tokens, LENGTH_BUDGET_TOKENS, LENGTH_CHARGE) if base > 0 else base
+        reward = base * length_factor(tokens, LENGTH_BUDGET_TOKENS, length_charge) if base > 0 else base
     return round(reward, 4), details
 
 
-def score_row(row: dict, max_completion_tokens: int = MAX_COMPLETION_TOKENS) -> dict | None:
+def score_row(
+    row: dict, max_completion_tokens: int = MAX_COMPLETION_TOKENS, length_charge: float = LENGTH_CHARGE
+) -> dict | None:
     """The group's Halo row, or None when it carries no signal. A completion past the token budget is kept only when
     it was cut off by the sampler: its reward is 0 whatever the trainer sees of it, while a finished answer cut by the
     trainer would reward a prefix."""
@@ -71,7 +75,7 @@ def score_row(row: dict, max_completion_tokens: int = MAX_COMPLETION_TOKENS) -> 
     completions = [message for message, _, _ in kept]
     rewards, details = [], []
     for message, finish, use in kept:
-        reward, detail = reward_of(row, message, finish, (use or {}).get("completion_tokens", 0))
+        reward, detail = reward_of(row, message, finish, (use or {}).get("completion_tokens", 0), length_charge)
         rewards.append(reward)
         details.append(detail)
     if len(set(rewards)) == 1:
@@ -116,6 +120,7 @@ def main() -> None:
     )
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--max_completion_tokens", type=int, default=MAX_COMPLETION_TOKENS)
+    parser.add_argument("--length_charge", type=float, default=LENGTH_CHARGE, help="0 trains on errors alone")
     args = parser.parse_args()
     configure_logging()
     rng = random.Random(args.seed)
@@ -123,7 +128,7 @@ def main() -> None:
     kept, dropped = [], Counter()
     by_source = {}
     for row in rows:
-        scored = score_row(row, args.max_completion_tokens)
+        scored = score_row(row, args.max_completion_tokens, args.length_charge)
         if scored is None:
             dropped[row.get("source") or "anchor"] += 1
             continue

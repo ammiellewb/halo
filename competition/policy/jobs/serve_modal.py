@@ -126,6 +126,7 @@ def run(
     limit: int,
     eval_prompts: bytes | None,
     eval_temperature: float,
+    eval_repeats: int,
 ) -> dict:
     out_dir = Path(VOLUME_ROOT, "policy", tag)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -155,24 +156,26 @@ def run(
         if mode in ("eval", "both"):
             eval_path = Path("/work/eval_prompts.jsonl")
             eval_path.write_bytes(eval_prompts or prompts)
-            rollouts = out_dir / "eval_rollouts.jsonl"
-            _sample(
-                eval_path,
-                rollouts,
-                family,
-                max_tokens,
-                limit,
-                ["--n", "1", "--temperature", str(eval_temperature), "--min_samples", "1"],
-            )
-            report = out_dir / "report.json"
-            subprocess.run(
-                ["python3", "/work/policy/report_policy.py", "--rollouts", str(rollouts), "--output", str(report), "--tag", tag],
-                check=True,
-                cwd="/work/policy",
-            )  # fmt: skip
-            result["eval_rollouts"] = str(rollouts)
-            result["metrics"] = json.loads(report.read_text())["metrics"]
-            volume.commit()
+            result["metrics"] = []
+            for repeat in range(eval_repeats):
+                suffix = "" if eval_repeats == 1 else f"_{repeat}"
+                rollouts = out_dir / f"eval_rollouts{suffix}.jsonl"
+                _sample(
+                    eval_path,
+                    rollouts,
+                    family,
+                    max_tokens,
+                    limit,
+                    ["--n", "1", "--temperature", str(eval_temperature), "--min_samples", "1"],
+                )
+                report = out_dir / f"report{suffix}.json"
+                subprocess.run(
+                    ["python3", "/work/policy/report_policy.py", "--rollouts", str(rollouts), "--output", str(report), "--tag", tag],
+                    check=True,
+                    cwd="/work/policy",
+                )  # fmt: skip
+                result["metrics"].append(json.loads(report.read_text())["metrics"])
+                volume.commit()
         return result
     finally:
         server.terminate()
@@ -191,9 +194,21 @@ def run_h100(
     limit: int,
     eval_prompts: bytes | None,
     eval_temperature: float,
+    eval_repeats: int,
 ) -> dict:
     return run(
-        model_path, family, prompts, mode, tag, max_model_len, n, max_tokens, limit, eval_prompts, eval_temperature
+        model_path,
+        family,
+        prompts,
+        mode,
+        tag,
+        max_model_len,
+        n,
+        max_tokens,
+        limit,
+        eval_prompts,
+        eval_temperature,
+        eval_repeats,
     )
 
 
@@ -210,6 +225,7 @@ def main(
     limit: int = 0,
     eval_prompts: str = "",
     eval_temperature: float = 0.0,
+    eval_repeats: int = 1,
 ) -> None:
     if mode not in ("rollouts", "eval", "both"):
         raise SystemExit(
@@ -227,5 +243,6 @@ def main(
         limit,
         Path(eval_prompts).read_bytes() if eval_prompts else None,
         eval_temperature,
+        eval_repeats,
     )
     print(json.dumps(result))  # noqa: T201
