@@ -1,6 +1,6 @@
 """Run the When2Call offline-GRPO LoRA job on Modal, one GPU, from the root of the checkout.
 
-    W2C_ROWS=<scored rows> W2C_RUN=<run name> [W2C_CONFIG=<recipe>] modal run competition/when2call/jobs/train_modal.py [--smoke] [--gpu H200] [--extra "--save_steps=1092 --eval_steps=546"]
+    W2C_ROWS=<scored rows> W2C_RUN=<run name> [W2C_CONFIG=<recipe>] [W2C_SCRIPT=scripts/training/sft.py] modal run competition/when2call/jobs/train_modal.py [--smoke] [--gpu H200] [--extra "--save_steps=1092 --eval_steps=546"]
 
 The container runs the public Halo image with this checkout's halo/, scripts/, jinja-templates/ and the project's
 configs mounted over the image's copies, the scored rows added as a file, and a Modal Volume for the Hub cache and
@@ -17,6 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3] if modal.is_local() else Path("/
 PROJECT = Path("competition/when2call")
 # Read on the host, where the image is defined: the recipe, the rows file to train on and the run's name under checkpoints/.
 CONFIG = Path(os.environ.get("W2C_CONFIG", PROJECT / "configs/offline-grpo-gptoss-20b-when2call-lora-1gpu.yaml"))
+SCRIPT = os.environ.get("W2C_SCRIPT", "scripts/training/grpo/offline.py")
 ROWS = Path(os.environ.get("W2C_ROWS", REPO_ROOT / PROJECT / "data/offline_grpo_train.jsonl"))
 RUN_NAME = os.environ.get("W2C_RUN", "offline-grpo-gptoss-20b-lora")
 # One image per architecture: the Hopper image for H100/H200, the Blackwell image (FA4, which carries gpt-oss's sinks) for B200.
@@ -73,13 +74,13 @@ def _load_env_file() -> dict[str, str]:
 secrets = [modal.Secret.from_dict({"HF_TOKEN": _load_env_file().get("HF_TOKEN", "")})]
 
 
-def train(smoke: bool, run_name: str, config: str, extra: list[str]) -> int:
+def train(smoke: bool, run_name: str, config: str, script: str, extra: list[str]) -> int:
     for subdir in ("hf", "hf/datasets", "tmp", "checkpoints"):
         Path(VOLUME_ROOT, subdir).mkdir(parents=True, exist_ok=True)
     run_name = run_name + ("-smoke" if smoke else "")
     command = [
         "python",
-        "scripts/training/grpo/offline.py",
+        script,
         config,
         f"--output_dir={VOLUME_ROOT}/checkpoints/when2call/{run_name}",
     ]
@@ -92,24 +93,24 @@ def train(smoke: bool, run_name: str, config: str, extra: list[str]) -> int:
 
 
 @app.function(image=hopper_image, gpu="H200", volumes={VOLUME_ROOT: volume}, secrets=secrets, timeout=4 * 3600)
-def train_h200(smoke: bool, run_name: str, config: str, extra: list[str]) -> int:
-    return train(smoke, run_name, config, extra)
+def train_h200(smoke: bool, run_name: str, config: str, script: str, extra: list[str]) -> int:
+    return train(smoke, run_name, config, script, extra)
 
 
 @app.function(image=hopper_image, gpu="H100", volumes={VOLUME_ROOT: volume}, secrets=secrets, timeout=4 * 3600)
-def train_h100(smoke: bool, run_name: str, config: str, extra: list[str]) -> int:
-    return train(smoke, run_name, config, extra)
+def train_h100(smoke: bool, run_name: str, config: str, script: str, extra: list[str]) -> int:
+    return train(smoke, run_name, config, script, extra)
 
 
 @app.function(image=blackwell_image, gpu="B200", volumes={VOLUME_ROOT: volume}, secrets=secrets, timeout=4 * 3600)
-def train_b200(smoke: bool, run_name: str, config: str, extra: list[str]) -> int:
-    return train(smoke, run_name, config, extra)
+def train_b200(smoke: bool, run_name: str, config: str, script: str, extra: list[str]) -> int:
+    return train(smoke, run_name, config, script, extra)
 
 
 @app.local_entrypoint()
 def main(smoke: bool = False, gpu: str = "H200", extra: str = "") -> None:
     runner = {"H200": train_h200, "H100": train_h100, "B200": train_b200}[gpu]
     # The run name and recipe are read on the host and travel as arguments: the container has no W2C_* variables.
-    returncode = runner.remote(smoke, RUN_NAME, str(CONFIG), extra.split())
+    returncode = runner.remote(smoke, RUN_NAME, str(CONFIG), SCRIPT, extra.split())
     if returncode != 0:
         raise SystemExit(returncode)

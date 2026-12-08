@@ -1,0 +1,59 @@
+# Rejection-sampling SFT — MedGemma 2 E4B (Gemma 4 dense) on its own best-of-8 policy-task replies, LoRA r=64 on the
+# text tower's attention and MLP, one GPU. Rows come from competition/policy/prepare_sft.py: a conversation whose last
+# turn is the kept reply, with the prompt's tools. Launch:
+#   halo launch sft competition/policy/configs/sft-medgemma2-e4b-policy-lora-1gpu.yaml -n 1
+
+# --- Model ---
+model_name_or_path: google/medgemma-2-E4B-it
+attn_implementation: sdpa
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+force_chat_template: true
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+
+# --- Dataset ---
+dataset:
+- /data/when2call/offline_grpo_train.jsonl
+conversation_field: prompt
+tools_field: tools
+test_size: 0.03
+remove_unused_columns: false
+dataloader_num_workers: 2
+train_on_completions_only: true
+train_on_last_assistant_only: true
+assistant_message_template: "<|turn>model\n"
+pad_token: <pad>
+packing: false
+
+# --- LoRA (text tower only: the vision and audio towers also name q_proj/k_proj/v_proj) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16
+num_train_epochs: 2.0
+learning_rate: 1.0e-05
+weight_decay: 0.0
+lr_scheduler_type: cosine
+warmup_steps: 10
+max_grad_norm: 1.0
+max_length: 7168
+
+# --- Output ---
+output_dir: /outputs/policy/sft-medgemma2-e4b-lora
+save_strategy: steps
+save_steps: 150
+save_total_limit: 4
+save_only_model: true
+eval_strategy: steps
+eval_steps: 150
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
