@@ -1,5 +1,6 @@
 """Serve a base model or checkpoint with Halo's vLLM image on Modal and sample the policy tasks against it: training
-rollouts (8 samples at temperature 1) or a greedy eval with its report. From the root of the checkout:
+rollouts (8 samples at temperature 1), an eval with its report (greedy unless --eval-temperature is set), or both in one
+server session. From the root of the checkout:
 
     modal run competition/policy/jobs/serve_modal.py --model-path google/medgemma-2-E4B-it --family gemma4 --prompts competition/policy/data/prompts_train.jsonl --mode rollouts --tag medgemma-base
     modal run competition/policy/jobs/serve_modal.py --model-path unsloth/gpt-oss-20b-BF16 --family gptoss --prompts competition/policy/data/prompts_heldout.jsonl --mode eval --tag gptoss-base
