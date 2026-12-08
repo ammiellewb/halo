@@ -20,23 +20,24 @@ def read_jsonl(path: Path) -> list[dict]:
         return [json.loads(line) for line in handle if line.strip()]
 
 
-def completion_message(message) -> dict:
-    """The sampled turn as the training row stores it: reasoning rides in `content` before a tool call and in
-    `thinking` before a final answer, which is where the harmony template reads it."""
+def completion_message(message, shape: str = "gptoss") -> dict:
+    """The sampled turn as the training row stores it. `gptoss`: reasoning rides in `content` before a tool call and
+    in `thinking` before a final answer, where the harmony template reads it. `gemma4`: reasoning rides in
+    `reasoning_content` beside `content`, where Gemma 4's template reads it."""
     reasoning = getattr(message, "reasoning", None) or getattr(message, "reasoning_content", None) or ""
-    if message.tool_calls:
-        call = message.tool_calls[0]
-        return {
-            "role": "assistant",
-            "content": reasoning,
-            "tool_calls": [
-                {
-                    "id": call.id,
-                    "type": "function",
-                    "function": {"name": call.function.name, "arguments": call.function.arguments or "{}"},
-                }
-            ],
+    tool_calls = [
+        {
+            "id": call.id,
+            "type": "function",
+            "function": {"name": call.function.name, "arguments": call.function.arguments or "{}"},
         }
+        for call in (message.tool_calls or [])[:1]
+    ]
+    if shape == "gemma4":
+        row = {"role": "assistant", "reasoning_content": reasoning, "content": message.content or ""}
+        return {**row, "tool_calls": tool_calls} if tool_calls else row
+    if tool_calls:
+        return {"role": "assistant", "content": reasoning, "tool_calls": tool_calls}
     return {"role": "assistant", "thinking": reasoning, "content": message.content or ""}
 
 
@@ -73,7 +74,7 @@ async def _sample(client, row: dict, args, semaphore) -> dict:
     if details is not None:
         reasoning_tokens = getattr(details, "reasoning_tokens", 0) or 0
     return {
-        "message": completion_message(choice.message),
+        "message": completion_message(choice.message, args.message_shape),
         "finish_reason": choice.finish_reason,
         "usage": {
             "prompt_tokens": usage.prompt_tokens,
@@ -140,6 +141,12 @@ def main() -> None:
     parser.add_argument("--temperature", type=float, default=1.0)
     parser.add_argument("--max_tokens", type=int, default=2048)
     parser.add_argument("--reasoning_effort", default="medium", choices=("low", "medium", "high"))
+    parser.add_argument(
+        "--message_shape",
+        default="gptoss",
+        choices=("gptoss", "gemma4"),
+        help="how a stored turn carries its reasoning",
+    )
     parser.add_argument("--concurrency", type=int, default=32)
     parser.add_argument("--retries", type=int, default=4, help="attempts per sample before it is dropped")
     parser.add_argument("--limit", type=int, default=0, help="only the first N prompts (0 = all)")
