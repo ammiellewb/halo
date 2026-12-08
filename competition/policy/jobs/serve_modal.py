@@ -95,6 +95,24 @@ def _wait_for_server(server: subprocess.Popen, timeout_s: int = 1800) -> None:
     raise TimeoutError("vllm serve did not become healthy in time")
 
 
+def _sample(prompts_path: Path, output: Path, family: str, max_tokens: int, limit: int, sampling: list[str]) -> None:
+    subprocess.run(
+        [
+            "python3", "/work/when2call/generate_rollouts.py",
+            "--prompts", str(prompts_path),
+            "--output", str(output),
+            "--model", SERVED_NAME,
+            "--max_tokens", str(max_tokens),
+            "--message_shape", MESSAGE_SHAPE[family],
+            "--concurrency", "48",
+            "--limit", str(limit),
+            *sampling,
+        ],
+        check=True,
+        cwd="/work/when2call",
+    )  # fmt: skip
+
+
 def run(
     model_path: str,
     family: str,
@@ -105,6 +123,7 @@ def run(
     n: int,
     max_tokens: int,
     limit: int,
+    eval_prompts: bytes | None,
 ) -> dict:
     out_dir = Path(VOLUME_ROOT, "policy", tag)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -125,46 +144,33 @@ def run(
     )  # fmt: skip
     try:
         _wait_for_server(server)
-        rollouts = out_dir / ("rollouts.jsonl" if mode == "rollouts" else "eval_rollouts.jsonl")
-        sampling = (
-            ["--n", str(n), "--temperature", "1.0"]
-            if mode == "rollouts"
-            else ["--n", "1", "--temperature", "0", "--min_samples", "1"]
-        )
-        subprocess.run(
-            [
-                "python3", "/work/when2call/generate_rollouts.py",
-                "--prompts", str(prompts_path),
-                "--output", str(rollouts),
-                "--model", SERVED_NAME,
-                "--max_tokens", str(max_tokens),
-                "--message_shape", MESSAGE_SHAPE[family],
-                "--concurrency", "48",
-                "--limit", str(limit),
-                *sampling,
-            ],
-            check=True,
-            cwd="/work/when2call",
-        )  # fmt: skip
-        result = {"rollouts": str(rollouts)}
-        if mode == "eval":
+        result = {}
+        if mode in ("rollouts", "both"):
+            rollouts = out_dir / "rollouts.jsonl"
+            _sample(prompts_path, rollouts, family, max_tokens, limit, ["--n", str(n), "--temperature", "1.0"])
+            result["rollouts"] = str(rollouts)
+            volume.commit()
+        if mode in ("eval", "both"):
+            eval_path = Path("/work/eval_prompts.jsonl")
+            eval_path.write_bytes(eval_prompts or prompts)
+            rollouts = out_dir / "eval_rollouts.jsonl"
+            _sample(
+                eval_path,
+                rollouts,
+                family,
+                max_tokens,
+                limit,
+                ["--n", "1", "--temperature", "0", "--min_samples", "1"],
+            )
             report = out_dir / "report.json"
             subprocess.run(
-                [
-                    "python3",
-                    "/work/policy/report_policy.py",
-                    "--rollouts",
-                    str(rollouts),
-                    "--output",
-                    str(report),
-                    "--tag",
-                    tag,
-                ],
+                ["python3", "/work/policy/report_policy.py", "--rollouts", str(rollouts), "--output", str(report), "--tag", tag],
                 check=True,
                 cwd="/work/policy",
-            )
+            )  # fmt: skip
+            result["eval_rollouts"] = str(rollouts)
             result["metrics"] = json.loads(report.read_text())["metrics"]
-        volume.commit()
+            volume.commit()
         return result
     finally:
         server.terminate()
@@ -181,8 +187,9 @@ def run_h100(
     n: int,
     max_tokens: int,
     limit: int,
+    eval_prompts: bytes | None,
 ) -> dict:
-    return run(model_path, family, prompts, mode, tag, max_model_len, n, max_tokens, limit)
+    return run(model_path, family, prompts, mode, tag, max_model_len, n, max_tokens, limit, eval_prompts)
 
 
 @app.local_entrypoint()
@@ -196,10 +203,22 @@ def main(
     n: int = 8,
     max_tokens: int = 6000,
     limit: int = 0,
+    eval_prompts: str = "",
 ) -> None:
-    if mode not in ("rollouts", "eval"):
-        raise SystemExit("mode is rollouts or eval")
+    if mode not in ("rollouts", "eval", "both"):
+        raise SystemExit(
+            "mode is rollouts, eval or both (rollouts on --prompts, then a greedy eval on --eval-prompts)"
+        )
     result = run_h100.remote(
-        model_path, family, Path(prompts).read_bytes(), mode, tag, max_model_len, n, max_tokens, limit
+        model_path,
+        family,
+        Path(prompts).read_bytes(),
+        mode,
+        tag,
+        max_model_len,
+        n,
+        max_tokens,
+        limit,
+        Path(eval_prompts).read_bytes() if eval_prompts else None,
     )
     print(json.dumps(result))  # noqa: T201
