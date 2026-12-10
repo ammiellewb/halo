@@ -1,5 +1,6 @@
-"""Policy texts from their public sources: CMS coverage determinations (public domain, code tables left out) and the
-MIT-licensed tau2-bench service policies, written as one record per policy to data/policies_<source>.jsonl."""
+"""Policy texts from their sources: CMS coverage determinations (public domain, code tables left out), the MIT-licensed
+tau2-bench service policies, and Washington Medicaid drug criteria (evaluation only), one record per policy in
+data/policies_<source>.jsonl."""
 
 import argparse
 import csv
@@ -14,6 +15,7 @@ logger = logging.getLogger(__name__)
 
 CMS_DIR = DATA_DIR / "sources/cms"
 TAU2_DIR = DATA_DIR / "sources/tau2"
+WA_DIR = DATA_DIR / "sources/wa_medicaid"
 TAU2_FILES = {
     "airline": "https://raw.githubusercontent.com/sierra-research/tau2-bench/main/data/tau2/domains/airline/policy.md",
     "retail": "https://raw.githubusercontent.com/sierra-research/tau2-bench/main/data/tau2/domains/retail/policy.md",
@@ -104,6 +106,28 @@ def tau2_records() -> list[dict]:
     return records
 
 
+def wa_medicaid_records() -> list[dict]:
+    """Washington Apple Health drug coverage criteria fetched by scrape_fresh.py: an evaluation-only source, state
+    copyrighted, never released. Page furniture before the first criteria heading is dropped."""
+    records = []
+    for path in sorted(WA_DIR.glob("*.md")):
+        page = json.loads(path.read_text())
+        text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", page["markdown"])
+        text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
+        text = re.sub(r"\n{3,}", "\n\n", text).strip()
+        records.append(
+            {
+                "policy_id": f"wa-{path.stem.lower()[:60]}",
+                "title": page["title"],
+                "source": "wa_medicaid",
+                "source_url": page["url"],
+                "domain": "medicaid_drug_coverage",
+                "text": text,
+            }
+        )
+    return records
+
+
 def within_length(record: dict) -> bool:
     return MIN_WORDS <= len(record["text"].split()) <= MAX_WORDS
 
@@ -113,7 +137,12 @@ def main() -> None:
     parser.add_argument("--sources", default="cms_lcd,cms_ncd,tau2")
     args = parser.parse_args()
     configure_logging()
-    builders = {"cms_lcd": lcd_records, "cms_ncd": ncd_records, "tau2": tau2_records}
+    builders = {
+        "cms_lcd": lcd_records,
+        "cms_ncd": ncd_records,
+        "tau2": tau2_records,
+        "wa_medicaid": wa_medicaid_records,
+    }
     for source in args.sources.split(","):
         records = builders[source]()
         kept = [r for r in records if within_length(r)]
