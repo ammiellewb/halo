@@ -8,6 +8,7 @@ server session. From the root of the checkout:
 Outputs land on the halo-runs Volume under policy/<tag>/; the server flags follow Halo's compose files per family."""
 
 import json
+import os
 import shutil
 import subprocess
 import time
@@ -152,6 +153,24 @@ def run(
     try:
         _wait_for_server(server)
         result = {}
+        if mode == "extract":
+            # The policies file is read under the source name "fresh"; the served model is the extractor.
+            policies = Path("/work/policy/data/policies_fresh.jsonl")
+            policies.parent.mkdir(parents=True, exist_ok=True)
+            policies.write_bytes(prompts)
+            subprocess.run(
+                ["python3", "/work/policy/extract_specs.py", "--source", "fresh"],
+                check=True,
+                cwd="/work/policy",
+                env={**os.environ, "POL_API_BASE_URL": f"http://localhost:{PORT}/v1", "POL_API_KEY_ENV": "VLLM_API_KEY", "POL_EXTRACTOR_MODEL": SERVED_NAME},
+            )  # fmt: skip
+            for name in ("specs_fresh.jsonl", "specs_fresh_rejected.jsonl"):
+                source = policies.parent / name
+                if source.exists():
+                    shutil.copy(source, out_dir / name)
+                    result[name] = str(out_dir / name)
+            volume.commit()
+            return result
         if mode in ("rollouts", "both"):
             rollouts = work_dir / "rollouts.jsonl"
             _sample(prompts_path, rollouts, family, max_tokens, limit, ["--n", str(n), "--temperature", "1.0"])
@@ -234,9 +253,10 @@ def main(
     eval_temperature: float = 0.0,
     eval_repeats: int = 1,
 ) -> None:
-    if mode not in ("rollouts", "eval", "both"):
+    if mode not in ("rollouts", "eval", "both", "extract"):
         raise SystemExit(
-            "mode is rollouts, eval or both (rollouts on --prompts, then a greedy eval on --eval-prompts)"
+            "mode is rollouts, eval, both (rollouts on --prompts, then an eval on --eval-prompts) or extract "
+            "(--prompts is a policies file; the served model extracts specs through extract_specs.py)"
         )
     result = run_h100.remote(
         model_path,

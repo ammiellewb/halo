@@ -11,7 +11,7 @@ PROJECT_DIR = Path(__file__).resolve().parent
 DATA_DIR = PROJECT_DIR / "data"
 API_BASE_URL = os.environ.get("POL_API_BASE_URL", "https://openrouter.ai/api/v1")
 API_KEY_ENV = os.environ.get("POL_API_KEY_ENV", "OPENROUTER_API_KEY")
-EXTRACTOR_MODEL = "openai/gpt-oss-120b"
+EXTRACTOR_MODEL = os.environ.get("POL_EXTRACTOR_MODEL", "openai/gpt-oss-120b")
 POLICY_MODEL = "openai/gpt-oss-20b"
 
 
