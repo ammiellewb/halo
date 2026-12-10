@@ -25,8 +25,9 @@ METRICS = (
     "truncated_rate",
 )
 SPLITS = {
-    "heldout": lambda r: not r["policy_id"].startswith("tau2"),
+    "heldout": lambda r: not r["policy_id"].startswith(("tau2", "wa-")),
     "transfer": lambda r: r["policy_id"].startswith("tau2"),
+    "fresh": lambda r: r["policy_id"].startswith("wa-"),
 }
 
 

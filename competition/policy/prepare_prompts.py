@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 
 SOURCES = ("cms_lcd", "cms_ncd")
 TRANSFER_SOURCES = ("tau2",)
+FRESH_SOURCES = ("fresh",)
 HELDOUT_SHARE = 0.15
 APPLY_CASES_PER_POLICY = 4
 HELDOUT_APPLY_CASES_PER_POLICY = 8
@@ -110,8 +111,8 @@ def main() -> None:
     configure_logging()
     verdicts = json.loads(Path(args.verdicts).read_text()) if args.verdicts else {}
     rng = random.Random(args.seed)
-    rows = {"train": [], "heldout": [], "transfer": []}
-    for split_sources, forced in ((SOURCES, None), (TRANSFER_SOURCES, "transfer")):
+    rows = {"train": [], "heldout": [], "transfer": [], "fresh": []}
+    for split_sources, forced in ((SOURCES, None), (TRANSFER_SOURCES, "transfer"), (FRESH_SOURCES, "fresh")):
         for record in load_specs(split_sources, verdicts):
             spec = PolicySpec.from_dict(record)
             # Fresh cases, not the gate's: these carry threshold values and order cases.
