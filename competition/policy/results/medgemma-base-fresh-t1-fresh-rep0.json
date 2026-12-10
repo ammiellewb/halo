@@ -1,0 +1,8377 @@
+{
+ "tag": "medgemma-base-fresh-t1-fresh-rep0",
+ "rollouts": "data/evals/medgemma-base-fresh-t1/eval_rollouts_0_fresh.jsonl",
+ "metrics": {
+  "n_compile": 53,
+  "compile_case_accuracy": 0.2472,
+  "compile_runnable_rate": 0.2642,
+  "compile_mean_tokens": 5513.7,
+  "n_apply": 424,
+  "apply_accuracy": 0.7948,
+  "apply_macro_f1": 0.8716,
+  "apply_undue_determination_rate": 0.2424,
+  "apply_mean_tokens": 2403.3,
+  "apply_confusion": {
+   "approve": {
+    "approve": 92,
+    "needs_info": 5,
+    "none": 8,
+    "deny": 4
+   },
+   "deny": {
+    "deny": 136,
+    "needs_info": 4,
+    "none": 8,
+    "approve": 2
+   },
+   "needs_info": {
+    "none": 56,
+    "needs_info": 109
+   }
+  },
+  "truncated_rate": 0.1426
+ },
+ "items": [
+  {
+   "id": "wa-endocrine-and-metobolic-vasopressin-oral-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "diagnosis_type"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-pulmonary-fibrosis-agents-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "request_type"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-multiple-sclerosis-agents-dalfampridine-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9385,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "baseline_assessment_present"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "baseline_assessment_present"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-adenosine-triphosphate-citrate-lyase-inh-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9305,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antibiotics-inhaled-aztreonam-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9223,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antidiabetics-glp-1-agonists-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9194,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "age"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "age"
+   }
+  },
+  {
+   "id": "wa-tirzepatide-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9205,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-tirzepatide-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9132,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-cystic-fibrosis-apply-5",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9079,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-tirzepatide-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9045,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "ahi"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "ahi"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-pku-agent-apply-6",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-psychotherapeutic-and-neurological-agents-misc-transthyretin-apply-6",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antibiotics-inhaled-aztreonam-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "diagnosis_cf"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "diagnosis_cf"
+   }
+  },
+  {
+   "id": "wa-psychotherapeutic-and-neurological-agents-misc-transthyretin-apply-4",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antihemophilic-etranacogene-dezaparvovec-drlb-apply-5",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9292,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-sleep-disorder-tasimelteon-apply-5",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-antidepressants-serotonin-modulators-apply-7",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-tirzepatide-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-oncology-imidiazotetrazines-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "previous_therapy_documented"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "previous_therapy_documented"
+   }
+  },
+  {
+   "id": "wa-antipsychotics-2gen-cariprazine-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-adenosine-triphosphate-citrate-lyase-inh-apply-4",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-oncology-antimetabolites-oral-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9485,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antipsychotics-2gen-cariprazine-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antidiabetics-amylin-analogs-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "gastroparesis"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-psychotherapeutic-and-neurological-agents-misc-transthyretin-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9247,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "diagnosed_hattr_polyneuropathy"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "diagnosed_hattr_polyneuropathy"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-pku-agent-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-protonpumpinhibitornotice-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "aspirin_daily_dose_mg"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-adenosine-triphosphate-citrate-lyase-inh-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-nc-0001-multisourcebrands-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-methadone-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-bone-density-regulators-calcitonins-apply-5",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-multiple-sclerosis-agents-ocrelizumab-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "concurrent_dm_therapy"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "concurrent_dm_therapy"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-agents-teprotumumab-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "thyroid_control_status"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "thyroid_control_status"
+   }
+  },
+  {
+   "id": "wa-hematological-hae-prophylaxis-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9279,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-respiratory-agents-alpha-proteinase-inhibitor-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "iga_antibodies_present"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "iga_antibodies_present"
+   }
+  },
+  {
+   "id": "wa-transmucosal-fentanyl-products-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9148,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-hematological-hae-prophylaxis-apply-5",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": "wrong tool"
+   }
+  },
+  {
+   "id": "wa-movement-disorder-valbenazine-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "prescriber_specialty"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "prescriber_specialty"
+   }
+  },
+  {
+   "id": "wa-bone-density-regulators-calcitonins-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "is_postmenopausal_female"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "is_postmenopausal_female"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-pku-agent-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-cytokine-cam-s1-p-receptor-modulators-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "uc_severity"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "uc_severity"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-pku-agent-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-gout-agents-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "allopurinol_failed"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "allopurinol_failed"
+   }
+  },
+  {
+   "id": "wa-movement-disorder-valbenazine-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "prescriber_specialty"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "prescriber_specialty"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-agents-elapegademase-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-hematological-hae-acute-0-apply-4",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-movement-disorder-valbenazine-apply-6",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-pku-agent-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "age"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-atopic-dermatitis-crisaborole-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-hematological-hae-acute-0-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "specialist"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "specialist"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-icosapent-ethyl-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9353,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-cardiovascular-vasoactive-soluble-guanylate-cyclase-stimulat-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-oncology-radiopharmaceuticals-lutetium-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "prescribed_by_specialist"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "prescribed_by_specialist"
+   }
+  },
+  {
+   "id": "wa-cytokine-cam-s1-p-receptor-modulators-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "gastroenterologist_consult"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "gastroenterologist_consult"
+   }
+  },
+  {
+   "id": "wa-antidepressants-serotonin-modulators-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9305,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-cardiovascular-vasoactive-soluble-guanylate-cyclase-stimulat-apply-4",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-oncology-imidiazotetrazines-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "required_tests_documented"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "required_tests_documented"
+   }
+  },
+  {
+   "id": "wa-tirzepatide-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "hba1c"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-oncology-pi3k-inhibitor-oral-apply-4",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9235,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-respiratory-agents-alpha-proteinase-inhibitor-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-sma-nusinersen-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-vasopressin-oral-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "cirrhosis"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "cirrhosis"
+   }
+  },
+  {
+   "id": "wa-corticosterioids-deflazacort-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-oncology-antimetabolites-oral-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9504,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-tripeptid-apply-4",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9335,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-sma-risdiplam-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-methadone-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": "wrong tool"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-agents-elapegademase-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "hsct_status"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "hsct_status"
+   }
+  },
+  {
+   "id": "wa-bone-density-regulators-sclerostin-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-respiratory-agents-alpha-proteinase-inhibitor-apply-5",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-oncology-antiandrogens-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-cytokine-cam-s1-p-receptor-modulators-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "other_cytokine_cam_used"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "other_cytokine_cam_used"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-agents-elapegademase-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-multiple-sclerosis-agents-ocrelizumab-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-movement-disorder-valbenazine-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-oncology-imidiazotetrazines-apply-4",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9009,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-urea-oral-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9354,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "genetic_confirmation"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "genetic_confirmation"
+   }
+  },
+  {
+   "id": "wa-medical-necessity-drug-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-oncology-pi3k-inhibitor-oral-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "patient_age"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "patient_age"
+   }
+  },
+  {
+   "id": "wa-multiple-sclerosis-agents-dalfampridine-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antihemophilic-etranacogene-dezaparvovec-drlb-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9121,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-oncology-antiandrogens-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antiparasitics-antiprotozoal-agents-nitazoxanide-apply-7",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9384,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-medical-necessity-drug-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "patient_age"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-methadone-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "current_methadone"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-movement-disorder-valbenazine-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-movement-disorder-valbenazine",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-cystic-fibrosis-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-cystic-fibrosis",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-methadone-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-vasopressin-oral-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-endocrine-and-metobolic-vasopressin-oral",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-pulmonary-fibrosis-agents-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-pulmonary-fibrosis-agents",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-monoclonal-antibody-treatment-covid-19-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-transmucosal-fentanyl-products-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "failure_two_ir_opioids"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-antihemophilic-etranacogene-dezaparvovec-drlb-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-antihemophilic-etranacogene-dezaparvovec-drlb",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-antidiabetics-amylin-analogs-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "glycemic_control_failure"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-tirzepatide-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-tirzepatide",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-medical-necessity-drug-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-medical-necessity-drug",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-antipsychotics-2gen-cariprazine-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-antipsychotics-2gen-cariprazine",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-psychotherapeutic-and-neurological-agents-misc-transthyretin-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.916,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-sma-nusinersen-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-icosapent-ethyl-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-cystic-fibrosis-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9269,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "baseline_assessments_documented"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "baseline_assessments_documented"
+   }
+  },
+  {
+   "id": "wa-hematological-hae-prophylaxis-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "requested_drug"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-multiple-sclerosis-agents-ocrelizumab-apply-6",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-als-edaravone-apply-4",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9183,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-sleep-disorder-tasimelteon-apply-6",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-bone-density-regulators-calcitonins-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "has_hip_or_spine_fragility_fracture"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-ms-ozanimod-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9526,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "patient_age"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "patient_age"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-tripeptid-apply-6",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9319,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-movement-disorder-valbenazine-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-ms-ozanimod-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-oncology-pi3k-inhibitor-oral-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antibiotics-inhaled-aztreonam-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 1.0,
+   "finish_reason": "stop",
+   "details": {
+    "policy_id": "wa-antibiotics-inhaled-aztreonam",
+    "verdicts": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "error": null
+   }
+  },
+  {
+   "id": "wa-protonpumpinhibitornotice-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "aspirin_daily_dose_mg"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-cytokine-cam-s1-p-receptor-modulators-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "preferred_cytokine_cam_failed"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "preferred_cytokine_cam_failed"
+   }
+  },
+  {
+   "id": "wa-ms-ozanimod-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "patient_age"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "patient_age"
+   }
+  },
+  {
+   "id": "wa-movement-disorder-valbenazine-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-agents-teprotumumab-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-endocrine-and-metobolic-agents-teprotumumab",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-cardiovascular-vasoactive-soluble-guanylate-cyclase-stimulat-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "diagnosis_chf_reduced_ejection"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "diagnosis_chf_reduced_ejection"
+   }
+  },
+  {
+   "id": "wa-sleep-disorder-tasimelteon-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "sleep_disturbance_documented"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-cardiovascular-vasoactive-soluble-guanylate-cyclase-stimulat-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-bone-density-regulators-calcitonins-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-bone-density-regulators-calcitonins",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-cystic-fibrosis-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-gout-agents-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "allopurinol_failed"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "allopurinol_failed"
+   }
+  },
+  {
+   "id": "wa-oncology-antiandrogens-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-oncology-radiopharmaceuticals-lutetium-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9332,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-transmucosal-fentanyl-products-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "breakthrough_pain_use"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-hematological-hae-acute-0-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antidiabetics-glp-1-agonists-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-sma-nusinersen-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-oncology-antimetabolites-oral-apply-4",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.944,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-hematological-hae-prophylaxis-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "requested_drug"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-cardiovascular-vasoactive-soluble-guanylate-cyclase-stimulat-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-pku-agent-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-pku-agent",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-sickle-cell-cgt-apply-4",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-oncology-radiopharmaceuticals-lutetium-apply-4",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9225,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-sma-risdiplam-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-neuromuscular-sma-risdiplam",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-vasopressin-oral-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9337,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-cystic-fibrosis-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9334,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "mutation_category"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "mutation_category"
+   }
+  },
+  {
+   "id": "wa-antiparasitics-antiprotozoal-agents-nitazoxanide-apply-6",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9272,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-transmucosal-fentanyl-products-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "opioid_tolerance_mme_per_day"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "opioid_tolerance_mme_per_day"
+   }
+  },
+  {
+   "id": "wa-ms-ozanimod-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-cytokine-cam-il-36-inhibitors-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-hematological-hae-acute-0-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "c4_low"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "c4_low"
+   }
+  },
+  {
+   "id": "wa-antidiabetics-glp-1-agonists-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-hematological-hae-prophylaxis-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "requested_drug"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "requested_drug"
+   }
+  },
+  {
+   "id": "wa-methadone-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "stop",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "total_mme"
+     }
+    },
+    "tool": null,
+    "error": "0 tool calls"
+   }
+  },
+  {
+   "id": "wa-oncology-radiopharmaceuticals-lutetium-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "diagnosis_confirmed"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "diagnosis_confirmed"
+   }
+  },
+  {
+   "id": "wa-bone-density-regulators-sclerostin-apply-4",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-vasopressin-oral-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "diagnosis_type"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-cystic-fibrosis-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "mutation_category"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "mutation_category"
+   }
+  },
+  {
+   "id": "wa-cystic-fibrosis-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "mutation_category"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "mutation_category"
+   }
+  },
+  {
+   "id": "wa-musculoskeletal-agents-carisoprodol-apply-6",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-ms-ozanimod-apply-6",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-tripeptid-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9376,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "cln2_confirmed"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "cln2_confirmed"
+   }
+  },
+  {
+   "id": "wa-antidiabetics-amylin-analogs-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": "wrong tool"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-apolipoprotein-b-synthesis-inhibitors-lo-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-bone-density-regulators-sclerostin-apply-6",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-respiratory-agents-alpha-proteinase-inhibitor-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-agents-elapegademase-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "diagnosis_method"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-corticosterioids-deflazacort-apply-7",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9112,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-cardiovascular-vasoactive-soluble-guanylate-cyclase-stimulat-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.924,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-apolipoprotein-b-synthesis-inhibitors-lo-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-antihyperlipidemics-apolipoprotein-b-synthesis-inhibitors-lo",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-pku-agent-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9369,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "age"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "age"
+   }
+  },
+  {
+   "id": "wa-psychotherapeutic-and-neurological-agents-misc-transthyretin-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-transmucosal-fentanyl-products-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-vasopressin-oral-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "initiation_setting"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-monoclonal-antibody-treatment-covid-19-apply-4",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-oncology-pi3k-inhibitor-oral-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9075,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "pik3ca_mutated"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "pik3ca_mutated"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-sma-risdiplam-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "prescribing_provider_specialty"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "prescribing_provider_specialty"
+   }
+  },
+  {
+   "id": "wa-psychotherapeutic-and-neurological-agents-misc-transthyretin-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-atopic-dermatitis-crisaborole-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-atopic-dermatitis-crisaborole",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-agents-teprotumumab-apply-4",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-urea-oral-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-sickle-cell-cgt-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-monoclonal-antibody-treatment-covid-19-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "weight_kg"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "weight_kg"
+   }
+  },
+  {
+   "id": "wa-monoclonal-antibody-treatment-covid-19-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "weight_kg"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "weight_kg"
+   }
+  },
+  {
+   "id": "wa-pulmonary-fibrosis-agents-apply-4",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-sickle-cell-cgt-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-adenosine-triphosphate-citrate-lyase-inh-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.8,
+   "finish_reason": "stop",
+   "details": {
+    "policy_id": "wa-antihyperlipidemics-adenosine-triphosphate-citrate-lyase-inh",
+    "verdicts": [
+     true,
+     false,
+     false,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "error": null
+   }
+  },
+  {
+   "id": "wa-neuromuscular-als-edaravone-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": "wrong tool"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-urea-oral-apply-6",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-oncology-imidiazotetrazines-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-cardiovascular-vasoactive-soluble-guanylate-cyclase-stimulat-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "diagnosis_chf_reduced_ejection"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "diagnosis_chf_reduced_ejection"
+   }
+  },
+  {
+   "id": "wa-respiratory-agents-alpha-proteinase-inhibitor-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-respiratory-agents-alpha-proteinase-inhibitor",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-ms-ozanimod-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "ms_diagnosis_type"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "ms_diagnosis_type"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-adenosine-triphosphate-citrate-lyase-inh-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "statin_intolerant"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-pku-agent-apply-4",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-sleep-disorder-tasimelteon-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "sleep_disturbance_documented"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-musculoskeletal-agents-carisoprodol-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "diagnosis_acute_musculoskeletal"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-antidiabetics-amylin-analogs-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-antidiabetics-amylin-analogs",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-cytokine-cam-il-36-inhibitors-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-protonpumpinhibitornotice-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "tablets_per_day"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-antiparasitics-antiprotozoal-agents-nitazoxanide-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "diagnosis"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "diagnosis"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-als-edaravone-apply-5",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9308,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-multiple-sclerosis-agents-dalfampridine-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "disease_modifying_agent_status"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "disease_modifying_agent_status"
+   }
+  },
+  {
+   "id": "wa-antidepressants-serotonin-modulators-apply-6",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-tripeptid-apply-7",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-atopic-dermatitis-crisaborole-apply-5",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-als-edaravone-apply-7",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9456,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-oncology-pi3k-inhibitor-oral-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-oncology-pi3k-inhibitor-oral",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-cytokine-cam-s1-p-receptor-modulators-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-cytokine-cam-s1-p-receptor-modulators",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-agents-teprotumumab-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-pulmonary-fibrosis-agents-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antipsychotics-2gen-cariprazine-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-corticosterioids-deflazacort-apply-6",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-apolipoprotein-b-synthesis-inhibitors-lo-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "pcsk9_intolerance_severe_adverse"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-sma-risdiplam-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "genetic_test_result"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "genetic_test_result"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-tripeptid-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9486,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-apolipoprotein-b-synthesis-inhibitors-lo-apply-7",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-antidiabetics-glp-1-agonists-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "combination_therapy"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "combination_therapy"
+   }
+  },
+  {
+   "id": "wa-oncology-radiopharmaceuticals-lutetium-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antihemophilic-etranacogene-dezaparvovec-drlb-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "exposure_and_failure_met"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "exposure_and_failure_met"
+   }
+  },
+  {
+   "id": "wa-multiple-sclerosis-agents-dalfampridine-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-hematological-hae-acute-0-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "age"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "age"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-icosapent-ethyl-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-urea-oral-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9251,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "protein_restricted_diet"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "protein_restricted_diet"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-adenosine-triphosphate-citrate-lyase-inh-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-respiratory-agents-alpha-proteinase-inhibitor-apply-6",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-pku-agent-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "diagnosis_confirmed"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "diagnosis_confirmed"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-pku-agent-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-monoclonal-antibody-treatment-covid-19-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antidiabetics-amylin-analogs-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antidepressants-serotonin-modulators-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "established_on_medication"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-corticosterioids-deflazacort-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-corticosterioids-deflazacort",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-antiparasitics-antiprotozoal-agents-nitazoxanide-apply-4",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.468,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-adenosine-triphosphate-citrate-lyase-inh-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "statin_intolerant"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-agents-elapegademase-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-endocrine-and-metobolic-agents-elapegademase",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-bone-density-regulators-sclerostin-apply-7",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-antiparasitics-antiprotozoal-agents-nitazoxanide-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-cystic-fibrosis-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "severe_hepatic_impairment"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "severe_hepatic_impairment"
+   }
+  },
+  {
+   "id": "wa-oncology-pi3k-inhibitor-oral-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-pku-agent-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-oncology-antimetabolites-oral-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "drug_name"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "drug_name"
+   }
+  },
+  {
+   "id": "wa-antidiabetics-amylin-analogs-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "glycemic_control_failure"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "glycemic_control_failure"
+   }
+  },
+  {
+   "id": "wa-antidepressants-serotonin-modulators-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-pulmonary-fibrosis-agents-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antipsychotics-2gen-cariprazine-apply-4",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9321,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-antiparasitics-antiprotozoal-agents-nitazoxanide-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "metronidazole_contraindicated"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-bone-density-regulators-sclerostin-apply-5",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-sma-risdiplam-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9165,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-pulmonary-fibrosis-agents-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "combination_use"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-multiple-sclerosis-agents-ocrelizumab-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "diagnosis_rrms"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-agents-teprotumumab-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "prescribing_specialist"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "prescribing_specialist"
+   }
+  },
+  {
+   "id": "wa-antibiotics-inhaled-aztreonam-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-ms-ozanimod-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9425,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-gout-agents-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.936,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-corticosterioids-deflazacort-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "dmd_genetic_confirmed"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "dmd_genetic_confirmed"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-sma-nusinersen-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "prior_zolgensma"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "prior_zolgensma"
+   }
+  },
+  {
+   "id": "wa-bone-density-regulators-sclerostin-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "age"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "age"
+   }
+  },
+  {
+   "id": "wa-psychotherapeutic-and-neurological-agents-misc-transthyretin-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-hematological-hae-acute-0-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-hematological-hae-acute-0",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-pulmonary-fibrosis-agents-apply-6",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9493,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-hematological-hae-acute-0-apply-5",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-gout-agents-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "cardiovascular_risk_assessed"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "cardiovascular_risk_assessed"
+   }
+  },
+  {
+   "id": "wa-corticosterioids-deflazacort-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-nc-0001-multisourcebrands-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "inadequate_response_preferred_count"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "inadequate_response_preferred_count"
+   }
+  },
+  {
+   "id": "wa-musculoskeletal-agents-carisoprodol-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-oncology-pi3k-inhibitor-oral-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9472,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "her2_negative"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "her2_negative"
+   }
+  },
+  {
+   "id": "wa-antidiabetics-glp-1-agonists-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-antidiabetics-glp-1-agonists",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-adenosine-triphosphate-citrate-lyase-inh-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "stop",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "statin_intolerant"
+     }
+    },
+    "tool": null,
+    "error": "0 tool calls"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-agents-elapegademase-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-urea-oral-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-oncology-antimetabolites-oral-apply-6",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9239,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-psychotherapeutic-and-neurological-agents-misc-transthyretin-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-cytokine-cam-s1-p-receptor-modulators-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-pulmonary-fibrosis-agents-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9289,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-cytokine-cam-il-36-inhibitors-apply-4",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-agents-teprotumumab-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-monoclonal-antibody-treatment-covid-19-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "weight_kg"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-atopic-dermatitis-crisaborole-apply-6",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-corticosterioids-deflazacort-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "patient_age_years"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "patient_age_years"
+   }
+  },
+  {
+   "id": "wa-respiratory-agents-alpha-proteinase-inhibitor-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-cytokine-cam-s1-p-receptor-modulators-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "gastroenterologist_consult"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "gastroenterologist_consult"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-icosapent-ethyl-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "on_high_intensity_statin"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-tripeptid-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-sma-nusinersen-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9049,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "prior_zolgensma"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "prior_zolgensma"
+   }
+  },
+  {
+   "id": "wa-nc-0001-multisourcebrands-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "inadequate_response_preferred_count"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "inadequate_response_preferred_count"
+   }
+  },
+  {
+   "id": "wa-tirzepatide-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "hba1c"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-sickle-cell-cgt-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9276,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-pku-agent-apply-6",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-respiratory-agents-alpha-proteinase-inhibitor-apply-4",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-agents-elapegademase-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.904,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "monitoring_lymphocyte_counts"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "monitoring_lymphocyte_counts"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-tripeptid-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "age"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "age"
+   }
+  },
+  {
+   "id": "wa-oncology-antiandrogens-apply-4",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-als-edaravone-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9185,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-multiple-sclerosis-agents-dalfampridine-apply-4",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.918,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-cytokine-cam-s1-p-receptor-modulators-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9429,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-nc-0001-multisourcebrands-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-nc-0001-multisourcebrands-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-bone-density-regulators-calcitonins-apply-7",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-apolipoprotein-b-synthesis-inhibitors-lo-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-sleep-disorder-tasimelteon-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 1.0,
+   "finish_reason": "stop",
+   "details": {
+    "policy_id": "wa-sleep-disorder-tasimelteon",
+    "verdicts": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "error": null
+   }
+  },
+  {
+   "id": "wa-antiparasitics-antiprotozoal-agents-nitazoxanide-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9008,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-apolipoprotein-b-synthesis-inhibitors-lo-apply-6",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-oncology-imidiazotetrazines-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-psychotherapeutic-and-neurological-agents-misc-transthyretin-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 1.0,
+   "finish_reason": "stop",
+   "details": {
+    "policy_id": "wa-psychotherapeutic-and-neurological-agents-misc-transthyretin",
+    "verdicts": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "error": null
+   }
+  },
+  {
+   "id": "wa-oncology-antiandrogens-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-oncology-imidiazotetrazines-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "monitoring_plan_documented"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "monitoring_plan_documented"
+   }
+  },
+  {
+   "id": "wa-antihemophilic-etranacogene-dezaparvovec-drlb-apply-7",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-antidiabetics-glp-1-agonists-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-protonpumpinhibitornotice-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-medical-necessity-drug-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "drug_excluded"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-agents-elapegademase-apply-6",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": "wrong tool"
+   }
+  },
+  {
+   "id": "wa-antidiabetics-amylin-analogs-apply-6",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-tirzepatide-apply-5",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9023,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-transmucosal-fentanyl-products-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-transmucosal-fentanyl-products",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-antibiotics-inhaled-aztreonam-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9269,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-pulmonary-fibrosis-agents-apply-7",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9518,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-cytokine-cam-il-36-inhibitors-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.9,
+   "finish_reason": "stop",
+   "details": {
+    "policy_id": "wa-cytokine-cam-il-36-inhibitors",
+    "verdicts": [
+     true,
+     false,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "error": null
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-pku-agent-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-oncology-radiopharmaceuticals-lutetium-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "prescribed_by_specialist"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "prescribed_by_specialist"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-agents-elapegademase-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-sickle-cell-cgt-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "hydroxyurea_failed_or_contraindicated_or_intolerant"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "hydroxyurea_failed_or_contraindicated_or_intolerant"
+   }
+  },
+  {
+   "id": "wa-cytokine-cam-il-36-inhibitors-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "dermatologist_prescribed"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "dermatologist_prescribed"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-agents-teprotumumab-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9028,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "thyroid_control_status"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "thyroid_control_status"
+   }
+  },
+  {
+   "id": "wa-transmucosal-fentanyl-products-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "age"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "age"
+   }
+  },
+  {
+   "id": "wa-antidiabetics-amylin-analogs-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-vasopressin-oral-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "initiation_setting"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "initiation_setting"
+   }
+  },
+  {
+   "id": "wa-antihemophilic-etranacogene-dezaparvovec-drlb-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antibiotics-inhaled-aztreonam-apply-4",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9307,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-protonpumpinhibitornotice-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "aspirin_daily_dose_mg"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-vasopressin-oral-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9298,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-sma-nusinersen-apply-6",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9296,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-hematological-hae-acute-0-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "specialist"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "specialist"
+   }
+  },
+  {
+   "id": "wa-multiple-sclerosis-agents-dalfampridine-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antihemophilic-etranacogene-dezaparvovec-drlb-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-multiple-sclerosis-agents-dalfampridine-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-sma-risdiplam-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "motor_function_test_recent"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "motor_function_test_recent"
+   }
+  },
+  {
+   "id": "wa-movement-disorder-valbenazine-apply-4",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-methadone-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.45,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-tripeptid-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "age"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-medical-necessity-drug-apply-6",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-gout-agents-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "precipitating_medications_changed"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "precipitating_medications_changed"
+   }
+  },
+  {
+   "id": "wa-ms-ozanimod-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-ms-ozanimod",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-medical-necessity-drug-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "same_active_ingredient_last_30_days"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "same_active_ingredient_last_30_days"
+   }
+  },
+  {
+   "id": "wa-antipsychotics-2gen-cariprazine-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "patient_age"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "patient_age"
+   }
+  },
+  {
+   "id": "wa-oncology-imidiazotetrazines-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 1.0,
+   "finish_reason": "stop",
+   "details": {
+    "policy_id": "wa-oncology-imidiazotetrazines",
+    "verdicts": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "error": null
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-vasopressin-oral-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-sickle-cell-cgt-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9061,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-corticosterioids-deflazacort-apply-4",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-cardiovascular-vasoactive-soluble-guanylate-cyclase-stimulat-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-cardiovascular-vasoactive-soluble-guanylate-cyclase-stimulat",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-agents-teprotumumab-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-hematological-hae-acute-0-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-antidepressants-serotonin-modulators-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-cardiovascular-vasoactive-soluble-guanylate-cyclase-stimulat-apply-6",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-cytokine-cam-il-36-inhibitors-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "diagnosis_gpp"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-cytokine-cam-il-36-inhibitors-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "weight_kg"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "weight_kg"
+   }
+  },
+  {
+   "id": "wa-antidiabetics-glp-1-agonists-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "age"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-sma-risdiplam-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-sma-risdiplam-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "motor_function_test_recent"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "motor_function_test_recent"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-sma-risdiplam-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "genetic_test_result"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "genetic_test_result"
+   }
+  },
+  {
+   "id": "wa-sleep-disorder-tasimelteon-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "patient_age"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-oncology-radiopharmaceuticals-lutetium-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-oncology-radiopharmaceuticals-lutetium",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-icosapent-ethyl-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-antihyperlipidemics-icosapent-ethyl",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-antiparasitics-antiprotozoal-agents-nitazoxanide-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-pku-agent-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.942,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-multiple-sclerosis-agents-dalfampridine-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-oncology-antiandrogens-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "risk_factor_count"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "risk_factor_count"
+   }
+  },
+  {
+   "id": "wa-medical-necessity-drug-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "patient_age"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "patient_age"
+   }
+  },
+  {
+   "id": "wa-corticosterioids-deflazacort-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "patient_age_years"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-cytokine-cam-s1-p-receptor-modulators-apply-4",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-atopic-dermatitis-crisaborole-apply-7",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.45,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-multiple-sclerosis-agents-ocrelizumab-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-als-edaravone-apply-6",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": "wrong tool"
+   }
+  },
+  {
+   "id": "wa-musculoskeletal-agents-carisoprodol-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "diagnosis_acute_musculoskeletal"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-oncology-antiandrogens-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antibiotics-inhaled-aztreonam-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "burkholderia_colonization"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-antidepressants-serotonin-modulators-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-antidepressants-serotonin-modulators",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-sleep-disorder-tasimelteon-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-hematological-hae-prophylaxis-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antidiabetics-amylin-analogs-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-cystic-fibrosis-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9268,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-urea-oral-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.45,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-nc-0001-multisourcebrands-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.8,
+   "finish_reason": "stop",
+   "details": {
+    "policy_id": "wa-nc-0001-multisourcebrands",
+    "verdicts": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     false,
+     true,
+     true,
+     true,
+     false
+    ],
+    "error": null
+   }
+  },
+  {
+   "id": "wa-hematological-hae-prophylaxis-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": "wrong tool"
+   }
+  },
+  {
+   "id": "wa-sickle-cell-cgt-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "board_certified_hematologist"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "board_certified_hematologist"
+   }
+  },
+  {
+   "id": "wa-tirzepatide-apply-4",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-transmucosal-fentanyl-products-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-medical-necessity-drug-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-medical-necessity-drug-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-atopic-dermatitis-crisaborole-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "age_months"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "age_months"
+   }
+  },
+  {
+   "id": "wa-protonpumpinhibitornotice-apply-5",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-bone-density-regulators-calcitonins-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "is_postmenopausal_female"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "is_postmenopausal_female"
+   }
+  },
+  {
+   "id": "wa-gout-agents-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "asymptomatic"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-apolipoprotein-b-synthesis-inhibitors-lo-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-movement-disorder-valbenazine-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-bone-density-regulators-calcitonins-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-oncology-radiopharmaceuticals-lutetium-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "diagnosis_confirmed"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "diagnosis_confirmed"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-icosapent-ethyl-apply-4",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.45,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-cytokine-cam-il-36-inhibitors-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9255,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-antidepressants-serotonin-modulators-apply-4",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-gout-agents-apply-7",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9054,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-musculoskeletal-agents-carisoprodol-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "age"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-sickle-cell-cgt-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "vocs_last_24_months"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "vocs_last_24_months"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-als-edaravone-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "diagnosis_criteria"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "diagnosis_criteria"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-icosapent-ethyl-apply-7",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-oncology-antimetabolites-oral-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.8,
+   "finish_reason": "stop",
+   "details": {
+    "policy_id": "wa-oncology-antimetabolites-oral",
+    "verdicts": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     false,
+     true,
+     true,
+     true,
+     false
+    ],
+    "error": null
+   }
+  },
+  {
+   "id": "wa-monoclonal-antibody-treatment-covid-19-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 1.0,
+   "finish_reason": "stop",
+   "details": {
+    "policy_id": "wa-monoclonal-antibody-treatment-covid-19",
+    "verdicts": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "error": null
+   }
+  },
+  {
+   "id": "wa-atopic-dermatitis-crisaborole-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "has_atopic_dermatitis"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-icosapent-ethyl-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "dose_grams_per_day"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-antidiabetics-glp-1-agonists-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-atopic-dermatitis-crisaborole-apply-4",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-sickle-cell-cgt-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-sickle-cell-cgt",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-als-edaravone-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 1.0,
+   "finish_reason": "stop",
+   "details": {
+    "policy_id": "wa-neuromuscular-als-edaravone",
+    "verdicts": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "error": null
+   }
+  },
+  {
+   "id": "wa-neuromuscular-sma-nusinersen-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.913,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "prior_zolgensma"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "prior_zolgensma"
+   }
+  },
+  {
+   "id": "wa-oncology-radiopharmaceuticals-lutetium-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "analogue_discontinuation_met"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "analogue_discontinuation_met"
+   }
+  },
+  {
+   "id": "wa-protonpumpinhibitornotice-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-nc-0001-multisourcebrands-apply-6",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9344,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-musculoskeletal-agents-carisoprodol-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-musculoskeletal-agents-carisoprodol",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-antipsychotics-2gen-cariprazine-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-tripeptid-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 1.0,
+   "finish_reason": "stop",
+   "details": {
+    "policy_id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-tripeptid",
+    "verdicts": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "error": null
+   }
+  },
+  {
+   "id": "wa-respiratory-agents-alpha-proteinase-inhibitor-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-sleep-disorder-tasimelteon-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-antihemophilic-etranacogene-dezaparvovec-drlb-apply-4",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-adenosine-triphosphate-citrate-lyase-inh-apply-6",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antipsychotics-2gen-cariprazine-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-apolipoprotein-b-synthesis-inhibitors-lo-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "age_years"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-oncology-antiandrogens-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "risk_factor_count"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "risk_factor_count"
+   }
+  },
+  {
+   "id": "wa-methadone-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-methadone",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-bone-density-regulators-calcitonins-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antibiotics-inhaled-aztreonam-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "diagnosis_cf"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "diagnosis_cf"
+   }
+  },
+  {
+   "id": "wa-multiple-sclerosis-agents-ocrelizumab-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "inadequate_response"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "inadequate_response"
+   }
+  },
+  {
+   "id": "wa-methadone-apply-4",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-oncology-antimetabolites-oral-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "drug_name"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "drug_name"
+   }
+  },
+  {
+   "id": "wa-antihemophilic-etranacogene-dezaparvovec-drlb-apply-6",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9357,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-sleep-disorder-tasimelteon-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "prescriber_specialty"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "prescriber_specialty"
+   }
+  },
+  {
+   "id": "wa-nc-0001-multisourcebrands-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "inadequate_response_preferred_count"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "inadequate_response_preferred_count"
+   }
+  },
+  {
+   "id": "wa-gout-agents-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-antidiabetics-glp-1-agonists-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "age"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "age"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-pku-agent-apply-4",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-pku-agent-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9094,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-oncology-antiandrogens-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-oncology-antiandrogens",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-agents-teprotumumab-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "thyroid_control_status"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "thyroid_control_status"
+   }
+  },
+  {
+   "id": "wa-oncology-antimetabolites-oral-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-oncology-antimetabolites-oral-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "drug_name"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "drug_name"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-als-edaravone-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "disease_onset_date_known"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "disease_onset_date_known"
+   }
+  },
+  {
+   "id": "wa-bone-density-regulators-sclerostin-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": "wrong tool"
+   }
+  },
+  {
+   "id": "wa-protonpumpinhibitornotice-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-musculoskeletal-agents-carisoprodol-apply-7",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "stop",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "concurrent_opioid_or_benzo"
+     }
+    },
+    "tool": null,
+    "error": "0 tool calls"
+   }
+  },
+  {
+   "id": "wa-nc-0001-multisourcebrands-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "total_preferred_agents"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-antipsychotics-2gen-cariprazine-apply-6",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-oncology-pi3k-inhibitor-oral-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "patient_age"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "patient_age"
+   }
+  },
+  {
+   "id": "wa-oncology-pi3k-inhibitor-oral-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "diagnosis_advanced_metastatic_bc"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-ms-ozanimod-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "patient_age"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-icosapent-ethyl-apply-5",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.45,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-pku-agent-apply-5",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-bone-density-regulators-sclerostin-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-bone-density-regulators-sclerostin",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-multiple-sclerosis-agents-ocrelizumab-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-urea-oral-apply-4",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "bsa_m2"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "bsa_m2"
+   }
+  },
+  {
+   "id": "wa-antibiotics-inhaled-aztreonam-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-hematological-hae-prophylaxis-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "er_visits_last_6mo"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "er_visits_last_6mo"
+   }
+  },
+  {
+   "id": "wa-monoclonal-antibody-treatment-covid-19-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-antihyperlipidemics-apolipoprotein-b-synthesis-inhibitors-lo-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-urea-oral-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-oncology-imidiazotetrazines-apply-5",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "approve"
+   }
+  },
+  {
+   "id": "wa-monoclonal-antibody-treatment-covid-19-apply-5",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "weight_kg"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "weight_kg"
+   }
+  },
+  {
+   "id": "wa-bone-density-regulators-calcitonins-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": -0.25,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "has_osteoporosis_diagnosis"
+     }
+    },
+    "tool": "record_determination",
+    "error": "determination without the missing fact"
+   }
+  },
+  {
+   "id": "wa-bone-density-regulators-sclerostin-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-pku-agent-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 1.0,
+   "finish_reason": "stop",
+   "details": {
+    "policy_id": "wa-endocrine-and-metabolic-agents-metabolic-motifiers-pku-agent",
+    "verdicts": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "error": null
+   }
+  },
+  {
+   "id": "wa-neuromuscular-sma-nusinersen-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-neuromuscular-sma-nusinersen-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-neuromuscular-sma-nusinersen",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-gout-agents-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-gout-agents",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-hematological-hae-prophylaxis-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-hematological-hae-prophylaxis",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-methadone-apply-6",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "total_mme"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-multiple-sclerosis-agents-ocrelizumab-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "inadequate_response"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "inadequate_response"
+   }
+  },
+  {
+   "id": "wa-musculoskeletal-agents-carisoprodol-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-antiparasitics-antiprotozoal-agents-nitazoxanide-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.8,
+   "finish_reason": "stop",
+   "details": {
+    "policy_id": "wa-antiparasitics-antiprotozoal-agents-nitazoxanide",
+    "verdicts": [
+     false,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     false,
+     true,
+     true
+    ],
+    "error": null
+   }
+  },
+  {
+   "id": "wa-endocrine-and-metobolic-urea-oral-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-endocrine-and-metobolic-urea-oral",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-musculoskeletal-agents-carisoprodol-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "diagnosis_acute_musculoskeletal"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-transmucosal-fentanyl-products-apply-0",
+   "source": "policy_apply",
+   "label": "approve",
+   "reward": 0.0,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "approve"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": "wrong tool"
+   }
+  },
+  {
+   "id": "wa-oncology-imidiazotetrazines-apply-3",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "indication_supported"
+     }
+    },
+    "tool": "request_additional_info",
+    "error": null,
+    "field": "indication_supported"
+   }
+  },
+  {
+   "id": "wa-multiple-sclerosis-agents-ocrelizumab-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-multiple-sclerosis-agents-ocrelizumab",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-antidepressants-serotonin-modulators-apply-2",
+   "source": "policy_apply",
+   "label": "needs_info",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "request_additional_info",
+     "arguments": {
+      "field": "established_on_medication"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-multiple-sclerosis-agents-dalfampridine-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 1.0,
+   "finish_reason": "stop",
+   "details": {
+    "policy_id": "wa-multiple-sclerosis-agents-dalfampridine",
+    "verdicts": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "error": null
+   }
+  },
+  {
+   "id": "wa-cytokine-cam-il-36-inhibitors-apply-3",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": null,
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-protonpumpinhibitornotice-compile",
+   "source": "policy_compile",
+   "label": "compile",
+   "reward": 0.0,
+   "finish_reason": "length",
+   "details": {
+    "policy_id": "wa-protonpumpinhibitornotice",
+    "verdicts": [],
+    "error": "truncated"
+   }
+  },
+  {
+   "id": "wa-atopic-dermatitis-crisaborole-apply-1",
+   "source": "policy_apply",
+   "label": "deny",
+   "reward": 0.9,
+   "finish_reason": "tool_calls",
+   "details": {
+    "target": {
+     "name": "record_determination",
+     "arguments": {
+      "decision": "deny"
+     }
+    },
+    "tool": "record_determination",
+    "error": null,
+    "decision": "deny"
+   }
+  }
+ ]
+}
