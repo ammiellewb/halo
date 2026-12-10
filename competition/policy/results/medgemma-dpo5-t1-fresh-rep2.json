@@ -1,0 +1,22 @@
+{
+ "tag": "medgemma-dpo5-t1-fresh-rep2",
+ "rollouts": "data/evals/medgemma-dpo5-t1/eval_rollouts_2_fresh.jsonl",
+ "metrics": {
+  "n_compile": 0,
+  "compile_case_accuracy": null,
+  "compile_runnable_rate": null,
+  "compile_mean_tokens": null,
+  "n_apply": 0,
+  "apply_accuracy": null,
+  "apply_macro_f1": null,
+  "apply_undue_determination_rate": null,
+  "apply_mean_tokens": null,
+  "apply_confusion": {
+   "approve": {},
+   "deny": {},
+   "needs_info": {}
+  },
+  "truncated_rate": null
+ },
+ "items": []
+}
