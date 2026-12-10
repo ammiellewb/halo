@@ -16,8 +16,8 @@ issues a determination.
 
 The base model does both jobs badly for one reason: it does not stop. Sampling at its recommended temperature, 29% of
 its checkers finish and run, its replies to a request average 2,300 tokens, and one reply in eight runs out of tokens.
-After post-training on its own shortest correct replies, 52% of its checkers run, replies average 1,694
-tokens, 6.9% run out, and GSM8K is unchanged or better.
+After two rounds of post-training on its own replies, 65% of its checkers run, replies average 1,476 tokens, 5.2%
+run out, and GSM8K is unchanged.
 
 ## Data
 
@@ -29,9 +29,12 @@ the spec does; 30% of policies were dropped by that gate. Cases are generated fr
 correct by construction. Values sit on the policy's thresholds, "order" cases pit a missing fact against a failing
 criterion, and records carry form fields no criterion reads. Policies are split into 538 train and 95 held-out.
 
-Training rows are rejection-sampling SFT rows. For each of 2,690 training prompts, 8 replies were sampled from the base
-at temperature 1 and scored by rule: a checker on hidden cases in a sandbox, a tool call against the expected move.
-The shortest correct reply was kept. 855 policy rows plus 445 GSM8K anchors, then DPO on 575 correct-versus-wrong pairs from the same samples.
+Training ran in two rounds, each a rejection-sampling SFT stage then a DPO stage, each merged before the next. For
+each of 2,690 training prompts, 8 replies were sampled from the model at temperature 1 and scored by rule: a checker
+on hidden cases in a sandbox, a tool call against the expected move. Round one kept the shortest correct reply from
+the base model's samples (855 policy rows plus 445 GSM8K anchors) and then ran DPO on 575 correct-versus-wrong pairs.
+Round two sampled again from that model, ran 160 SFT steps on the best replies of both rounds (5,020 rows), then DPO on
+the 627 pairs where a determination had been recorded on a case missing a needed fact.
 
 ## Results
 
@@ -41,13 +44,19 @@ Apply: accuracy over approve, deny and needs-information, with the exact field n
 
 | | base | tuned |
 |---|---|---|
-| Compile: checkers that run | 29% | 52% |
-| Compile: hidden-case accuracy | 0.261 | 0.422 |
-| Apply: accuracy / macro-F1 | 0.747 / 0.812 | 0.782 / 0.829 |
-| Apply: determination recorded on a case missing a needed fact | 31% | 29% |
-| Apply: mean output tokens | 2,337 | 1,694 |
-| Replies that ran out of tokens | 12.6% | 6.9% |
-| GSM8K, 300 test items | 0.863 | 0.899 |
+| Compile: checkers that run | 29% | 65% |
+| Compile: hidden-case accuracy | 0.261 | 0.559 |
+| Apply: accuracy / macro-F1 | 0.747 / 0.812 | 0.789 / 0.832 |
+| Apply: determination recorded on a case missing a needed fact | 31% | 26% |
+| Apply: mean output tokens | 2,337 | 1,476 |
+| Replies that ran out of tokens | 12.6% | 5.2% |
+| GSM8K, 300 test items | 0.863 | 0.861 |
+
+A fresh set answers the question of whether the gain is tied to the training policies: 52 Washington Medicaid drug
+coverage criteria, a different state and a different document format, fetched and extracted after training.
+Compile accuracy there rises from 0.279 to 0.666 (checkers that run from 30% to 74%), apply accuracy from 0.802 to
+0.834, mean apply tokens fall from 2,390 to 1,444. The set is state copyrighted, so it is rebuilt by
+`competition/policy/scrape_fresh.py` rather than released.
 
 Offline GRPO on the same rollouts is reported beside it. A conservative run matches these gains at its step-300
 checkpoint (KL to base 0.006 nats) and loses them all by the end; every faster run collapsed under sampling.
@@ -56,15 +65,16 @@ The reports are under `competition/policy/results/`.
 ## Limits
 
 Three sampled runs per side on the held-out set; the transfer set is 8 policies. The behavior that moved least
-is recording a determination when a fact is missing: 29% of those cases, against 31% before. The held-out
+is recording a determination when a fact is missing: 26% of those cases, against 31% before. A variant trained only
+on those pairs reaches 12% but gives back most of the compile gain; it is reported under results as `dpo4`. The held-out
 cases come from the same generator as the training cases, on other policies. The judges' fresh items can come from the
 generator on policies of their choice, or from any policy they paste in. The checker task is scored by a
 sandbox and needs no judge.
 
 ## Reproduce
 
-`bash competition/policy/jobs/train.sh` inside the Halo image on one GPU downloads the rows, trains the LoRA and
-merges it (55 minutes on a B200; HF_TOKEN must grant the gated base). Serve the merged checkpoint:
+`bash competition/policy/jobs/train.sh` inside the Halo image on one GPU downloads the rows and runs the four stages
+with their merges (about 110 minutes on a B200; HF_TOKEN must grant the gated base). Serve the merged checkpoint:
 
 ```bash
 vllm serve <checkpoint> --served-model-name policy --dtype auto --max-model-len 16384 --enable-auto-tool-choice \

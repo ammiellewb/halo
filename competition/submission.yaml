@@ -34,7 +34,7 @@ partner_tracks: []
 title: "MedGemma 2 E4B learns to finish the job: compiling and applying Medicare coverage policies"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Rejection-sampling SFT then DPO with LoRA on google/medgemma-2-E4B-it, on its own replies to 2,690 prompts built from 538 real Medicare coverage determinations: compile a policy into an executable checker, or decide a request against it and ask for the one fact the record lacks. Rewards are rule-based (a sandbox runs the checker on hidden cases; a tool call is matched to the expected move). On 95 held-out policies at the model card's sampling temperature, three repeats per side: checkers that run rise from 29% to 52% and their accuracy from 0.26 to 0.42; apply accuracy from 0.747 to 0.782 in 27% fewer tokens; replies that run out of tokens fall from 12.6% to 6.9%; GSM8K rises from 0.863 to 0.899. Offline GRPO on the same rollouts matched this at an early checkpoint and then collapsed, reported beside it."
+description: "Two rounds of rejection-sampling SFT and DPO with LoRA on google/medgemma-2-E4B-it, on its own replies to 2,690 prompts built from 538 real Medicare coverage determinations: compile a policy into an executable checker, or decide a request against it and ask for the one fact the record lacks. Rewards are rule-based (a sandbox runs the checker on hidden cases; a tool call is matched to the expected move). On 95 held-out policies at the model card's sampling temperature, three repeats per side: checkers that run rise from 29% to 65% and their accuracy from 0.26 to 0.56; apply accuracy from 0.747 to 0.789 in 37% fewer tokens; replies that run out of tokens fall from 12.6% to 5.2%; GSM8K holds at 0.86. On 52 fresh Washington Medicaid policies extracted after training, compile accuracy rises from 0.28 to 0.67 and apply accuracy from 0.80 to 0.83. Offline GRPO on the same rollouts matched the first round at an early checkpoint and then collapsed, reported beside it."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -58,7 +58,7 @@ run:
   config: "competition/policy/configs/sft-medgemma2-e4b-policy-lora-1gpu.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "B200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: 55     # how long the command takes on that hardware
+  minutes: 110     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -71,25 +71,30 @@ result:
   metric: "apply-task accuracy over approve, deny and needs-information (with the exact field named) on the 95 held-out policies"        # what you measured, for example "tokens per second per GPU" or "task success"
   unit: "accuracy"
   baseline: 0.747    # headline number WITHOUT your change (base commit, or the base model)
-  value: 0.782       # the same WITH it
+  value: 0.789       # the same WITH it
   repeats: 3     # how many times you measured each side. At least 3.
   seed: 0
-  conditions: "Mean of three sampled runs per side (temperature 1.0, the sampling the model card recommends; base 0.748, 0.743, 0.750; tuned 0.781, 0.787, 0.779 on the 760 held-out apply items) served by vllm 0.32.0 from Halo's image on one H100 with the gemma4 tool-call and reasoning parsers and jinja-templates/gemma4/gemma4-reasoning-effort.jinja, 6,000 output tokens at most; a reply with no tool call, a wrong tool or a wrong argument counts as wrong; the tuned side is the merged DPO2 checkpoint (RFT1 then DPO, rows medgemma_sft_train_v1.jsonl and medgemma_dpo_train_v1.jsonl on the dataset repo)"
+  conditions: "Mean of three sampled runs per side (temperature 1.0, the sampling the model card recommends; base 0.732, 0.759, 0.750; tuned 0.797, 0.787, 0.783 on the 760 held-out apply items) served by vllm 0.32.0 from Halo's image on one H100 with the gemma4 tool-call and reasoning parsers and jinja-templates/gemma4/gemma4-reasoning-effort.jinja, 6,000 output tokens at most; a reply with no tool call, a wrong tool or a wrong argument counts as wrong; the tuned side is the merged DPO5 checkpoint (SFT, DPO, 160 SFT steps, DPO; rows medgemma_sft_train_v1, medgemma_dpo_train_v1, medgemma_sft_train_v3 and medgemma_dpo_train_undue on the dataset repo)"
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
   points:        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
-    - {label: "apply accuracy, held-out (mean of 3 sampled runs)", baseline: 0.747, value: 0.782}
-    - {label: "apply macro-F1, held-out", baseline: 0.812, value: 0.829}
-    - {label: "apply: determination recorded on a case missing a needed fact (lower is better)", baseline: 0.31, value: 0.29}
-    - {label: "apply: mean output tokens (lower is better)", baseline: 2337, value: 1694}
-    - {label: "compile: checkers that run, held-out (95 policies x 3 runs)", baseline: 0.29, value: 0.52}
-    - {label: "compile: hidden-case accuracy", baseline: 0.261, value: 0.422}
-    - {label: "compile: mean output tokens (lower is better)", baseline: 5534, value: 4910}
-    - {label: "replies that ran out of tokens (lower is better)", baseline: 0.126, value: 0.069}
-    - {label: "transfer set (8 tau2 policies): apply accuracy", baseline: 0.714, value: 0.76}
-    - {label: "GSM8K accuracy, 300 test items, temperature 1 (general check)", baseline: 0.863, value: 0.899}
+    - {label: "apply accuracy, held-out (mean of 3 sampled runs)", baseline: 0.747, value: 0.789}
+    - {label: "apply macro-F1, held-out", baseline: 0.812, value: 0.832}
+    - {label: "apply: determination recorded on a case missing a needed fact (lower is better)", baseline: 0.31, value: 0.26}
+    - {label: "apply: mean output tokens (lower is better)", baseline: 2337, value: 1476}
+    - {label: "compile: checkers that run, held-out (95 policies x 3 runs)", baseline: 0.29, value: 0.65}
+    - {label: "compile: hidden-case accuracy", baseline: 0.261, value: 0.559}
+    - {label: "compile: mean output tokens (lower is better)", baseline: 5534, value: 4560}
+    - {label: "replies that ran out of tokens (lower is better)", baseline: 0.126, value: 0.052}
+    - {label: "fresh set (52 Washington Medicaid policies, extracted after training): compile accuracy", baseline: 0.279, value: 0.666}
+    - {label: "fresh set: checkers that run", baseline: 0.30, value: 0.74}
+    - {label: "fresh set: apply accuracy", baseline: 0.802, value: 0.834}
+    - {label: "fresh set: mean apply tokens (lower is better)", baseline: 2390, value: 1444}
+    - {label: "transfer set (8 tau2 policies): apply accuracy", baseline: 0.714, value: 0.766}
+    - {label: "transfer set: compile accuracy", baseline: 0.288, value: 0.617}
+    - {label: "GSM8K accuracy, 300 test items, temperature 1 (general check)", baseline: 0.863, value: 0.861}
 optimization:
   # One of: data-processing | tokenization | sft-step-time | async-rl | weight-sync | other
   # A reference row gives it (README, "Measuring an optimization").
@@ -110,13 +115,13 @@ optimization:
 finetune:
   checkpoint: "https://huggingface.co/ammiellewb/medgemma-2-e4b-policy-compilation"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: "competition/policy/configs/sft-medgemma2-e4b-policy-lora-1gpu.yaml, then competition/policy/configs/dpo-medgemma2-e4b-policy-lora-1gpu.yaml"            # path of the Halo config you trained with
+  recipe: "competition/policy/configs/sft-medgemma2-e4b-policy-lora-1gpu.yaml and competition/policy/configs/dpo-medgemma2-e4b-policy-lora-1gpu.yaml, twice each in competition/policy/jobs/train.sh"            # path of the Halo config you trained with
   command: "bash competition/when2call/jobs/train.sh"           # the training command you ran. Its seed goes in result.seed.
   dataset: "https://huggingface.co/datasets/ammiellewb/when2call-gptoss-rollouts"           # where your FULL training dataset is, on HuggingFace
   dataset_code: "competition/policy/sources.py, extract_specs.py, spec.py, tasks.py, prepare_prompts.py, score.py, score_rollouts.py, prepare_sft.py, prepare_dpo.py; sampling through competition/when2call/generate_rollouts.py"      # path of the code that generated it
   generated_with: ["OpenRouter: openai/gpt-oss-120b (spec extraction and the agreement gate)", "Modal, vLLM from Halo's image: google/medgemma-2-E4B-it (its own rollouts)"]    # models that generated the data, each as "<service>: <model>"
   eval_command: "VLLM_SERVER_URL=http://localhost:8000/v1 bash competition/policy/jobs/eval.sh <served model name> <seed>"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: "competition/policy/data prompts_heldout.jsonl, prompts_transfer.jsonl and prompts_gsm8k_test.jsonl, also on https://huggingface.co/datasets/ammiellewb/medicare-policy-compilation (the eval reads the local copies)"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  eval_data: "competition/policy/data prompts_heldout.jsonl, prompts_transfer.jsonl and prompts_gsm8k_test.jsonl, also on https://huggingface.co/datasets/ammiellewb/medicare-policy-compilation (the eval reads the local copies); the fresh Washington Medicaid set is rebuilt by scrape_fresh.py and the extract mode of jobs/serve_modal.py (state-copyrighted, not redistributed)"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -163,8 +168,8 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # a "Platforms used" section.
 artifacts: ["competition/policy/results"]       # paths with logs, traces or profiles
 agents: [{name: "Claude Code", model: "claude-fable-5-1"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "The checkpoint is the merged bf16 model (base google/medgemma-2-E4B-it with the DPO2 LoRA folded in), served by vLLM directly; it carries the HAI-DEF terms. Every eval report with per-item verdicts is under competition/policy/results, with summaries over repeats; results_table.py prints the comparison. The GRPO runs (v1, v2 at steps 300 and 621) and the other SFT and DPO runs are reported there too. The same prompts were also run through gpt-oss-20b: its base is already strong (apply 0.82) and three GRPO runs on it regressed, so that branch keeps its When2Call entry."           # free form: anything else the judges should know
-limitations: "Three sampled runs per side on the held-out set; the transfer set is 8 policies. The behavior that moved least is recording a determination when a fact is missing (29% of those cases against 31%). About half of the compile attempts still run past 6,000 tokens. The held-out cases come from the same generator as the training cases, on other policies; the judges can run the generator on policies of their choice or paste any policy in. MedGemma's HAI-DEF terms prohibit automated decisions in healthcare: the model is built and framed as decision support reviewed by a human."     # free form: where it does not help, what it costs, what you did not test
+notes: "The checkpoint is the merged bf16 model (base google/medgemma-2-E4B-it with the final LoRA folded in), served by vLLM directly; it carries the HAI-DEF terms. Every eval report with per-item verdicts is under competition/policy/results, with summaries over repeats; results_table.py prints the comparison. The GRPO runs (v1, v2 at steps 300 and 621) and every SFT and DPO stage are reported there too. The same prompts were also run through gpt-oss-20b: its base is already strong (apply 0.82) and three GRPO runs on it regressed, so that branch keeps its When2Call entry."           # free form: anything else the judges should know
+limitations: "Three sampled runs per side; the transfer set is 8 policies. A determination is still recorded on 26% of the cases that lack a needed fact (31% before); a variant trained only on those pairs reaches 12% but loses most of the compile gain, and is reported. About a third of compile attempts still run past 6,000 tokens. The held-out cases come from the same generator as the training cases, on other policies; the fresh set is other policies in another format from another state. MedGemma's HAI-DEF terms prohibit automated decisions in healthcare: the model is built and framed as decision support reviewed by a human."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
