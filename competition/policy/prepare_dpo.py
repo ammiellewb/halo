@@ -19,13 +19,26 @@ REJECTED_MAX = 0.5
 REJECTED_MAX_TOKENS = 3500
 
 
-def pair_of(row: dict) -> tuple[dict, dict] | None:
+def is_undue_determination(row: dict, message: dict) -> bool:
+    """An apply reply that recorded a determination on a case whose needed fact was missing."""
+    calls = message.get("tool_calls") or []
+    return (
+        row.get("source") == "policy_apply"
+        and row["label"] == "needs_info"
+        and bool(calls)
+        and calls[0].get("function", {}).get("name") == "record_determination"
+    )
+
+
+def pair_of(row: dict, undue_only: bool = False) -> tuple[dict, dict] | None:
     scored = []
     for message, finish, use in zip(row["completions"], row["finish_reasons"], row["usage"], strict=True):
         reward = reward_of(row, message, finish, 0, length_charge=0.0)[0]
         scored.append((reward, message, finish, use["completion_tokens"]))
     chosen = sorted((s for s in scored if s[0] >= CHOSEN_MIN), key=lambda s: s[3])
     rejected = [s for s in scored if s[0] <= REJECTED_MAX and s[3] <= REJECTED_MAX_TOKENS]
+    if undue_only:
+        rejected = [s for s in rejected if is_undue_determination(row, s[1])]
     if not chosen or not rejected:
         return None
     # The wrong reply that finished is the sharper lesson; a cut-off one is a lesson about length instead.
@@ -38,12 +51,15 @@ def main() -> None:
     parser.add_argument("--rows", type=Path, nargs="+", required=True, help="raw rollouts")
     parser.add_argument("--output", type=Path, default=DATA_DIR / "dpo_train.jsonl")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument(
+        "--undue_only", action="store_true", help="pairs whose rejected reply decided on a missing-fact case"
+    )
     args = parser.parse_args()
     configure_logging()
     pairs, skipped = [], Counter()
     for row in (r for path in args.rows for r in read_jsonl(path)):
         source = row.get("source") or "anchor"
-        pair = pair_of(row)
+        pair = pair_of(row, args.undue_only)
         if pair is None:
             skipped[source] += 1
             continue
