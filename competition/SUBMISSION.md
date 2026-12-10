@@ -82,3 +82,11 @@ vllm serve <checkpoint> --served-model-name policy --dtype auto --max-model-len 
 ```
 
 then `VLLM_SERVER_URL=http://localhost:8000/v1 bash competition/policy/jobs/eval.sh policy <seed>`.
+
+## Live demo
+
+https://ammiellewb--policy-demo-ui.us-east.modal.run serves the checkpoint behind a small front end: pick one of the
+95 held-out Medicare policies, compile it and watch the checker run against labeled cases, or render one intake record,
+withhold a fact, and see whether the model asks for it or decides anyway. The endpoint scales to zero, so the first
+request after an idle quarter hour takes two to three minutes. `competition/policy/jobs/publish_demo.sh` deploys it;
+the front end is `competition/policy/demo/app.py`. Decision support only: every output is reviewed by a person.
